@@ -1,0 +1,9 @@
+{
+  "id": "Argentina.Buenos_Aires.MotoGP",
+  "name": "Autódromo Oscar y Juan Gálvez",
+  "location": {
+    "city": "Buenos Aires",
+    "country": "Argentina",
+    "timezone": "America/Argentina/Buenos_Aires"
+  }
+}

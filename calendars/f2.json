@@ -1,160 +1,188 @@
 {
   "championship": "FIA Formula 2 Championship",
-  "year": 2026,
+  "year": 2027,
   "races": [
     {
-      "idtrack": "Australia.Albert_Park_Circuit.F2",
-      "name": "Round 1 - Melbourne",
-      "startDate": "2026-03-07",
-      "date": "2026-03-08",
+      "idtrack": "Bahrain.Bahrain_International_Circuit.F2",
+      "name": "Round 1 - Bahrain",
+      "startDate": "2027-03-13",
+      "date": "2027-03-14",
       "time": "",
-      "additionalInfo": { "sessions": [
-        { "name": "Sprint Race", "date": "2026-03-07" },
-        { "name": "Feature Race", "date": "2026-03-08" }
-      ] }
+      "additionalInfo": {
+        "sessions": [
+          { "name": "Sprint Race", "date": "2027-03-13", "time": "" },
+          { "name": "Feature Race", "date": "2027-03-14", "time": "" }
+        ]
+      }
     },
     {
-      "idtrack": "USA_Miami.Miami_International_Autodrome.F2",
-      "name": "Round 2 - Miami",
-      "startDate": "2026-05-02",
-      "date": "2026-05-03",
+      "idtrack": "SaudiArabia.Jeddah.F2",
+      "name": "Round 2 - Jeddah",
+      "startDate": "2027-03-20",
+      "date": "2027-03-21",
       "time": "",
-      "additionalInfo": { "sessions": [
-        { "name": "Sprint Race", "date": "2026-05-02" },
-        { "name": "Feature Race", "date": "2026-05-03" }
-      ] }
+      "additionalInfo": {
+        "sessions": [
+          { "name": "Sprint Race", "date": "2027-03-20", "time": "" },
+          { "name": "Feature Race", "date": "2027-03-21", "time": "" }
+        ]
+      }
+    },
+    {
+      "idtrack": "Australia.Albert_Park_Circuit.F2",
+      "name": "Round 3 - Melbourne",
+      "startDate": "2027-04-03",
+      "date": "2027-04-04",
+      "time": "",
+      "additionalInfo": {
+        "sessions": [
+          { "name": "Sprint Race", "date": "2027-04-03", "time": "" },
+          { "name": "Feature Race", "date": "2027-04-04", "time": "" }
+        ]
+      }
     },
     {
       "idtrack": "Canada.Circuit_Gilles_Villeneuve.F2",
-      "name": "Round 3 - Montreal",
-      "startDate": "2026-05-23",
-      "date": "2026-05-24",
+      "name": "Round 4 - Montreal",
+      "startDate": "2027-05-22",
+      "date": "2027-05-23",
       "time": "",
-      "additionalInfo": { "sessions": [
-        { "name": "Sprint Race", "date": "2026-05-23" },
-        { "name": "Feature Race", "date": "2026-05-24" }
-      ] }
+      "additionalInfo": {
+        "sessions": [
+          { "name": "Sprint Race", "date": "2027-05-22", "time": "" },
+          { "name": "Feature Race", "date": "2027-05-23", "time": "" }
+        ]
+      }
     },
     {
       "idtrack": "Monaco.Monte_Carlo.F2",
-      "name": "Round 4 - Monaco",
-      "startDate": "2026-06-06",
-      "date": "2026-06-07",
+      "name": "Round 5 - Monaco",
+      "startDate": "2027-06-05",
+      "date": "2027-06-06",
       "time": "",
-      "additionalInfo": { "sessions": [
-        { "name": "Sprint Race", "date": "2026-06-06" },
-        { "name": "Feature Race", "date": "2026-06-07" }
-      ] }
-    },
-    {
-      "idtrack": "Spain.Circuit_de_Catalunya.F2",
-      "name": "Round 5 - Barcelona",
-      "startDate": "2026-06-13",
-      "date": "2026-06-14",
-      "time": "",
-      "additionalInfo": { "sessions": [
-        { "name": "Sprint Race", "date": "2026-06-13" },
-        { "name": "Feature Race", "date": "2026-06-14" }
-      ] }
-    },
-    {
-      "idtrack": "Austria.Red_Bull_Ring.F2",
-      "name": "Round 6 - Red Bull Ring",
-      "startDate": "2026-06-27",
-      "date": "2026-06-28",
-      "time": "",
-      "additionalInfo": { "sessions": [
-        { "name": "Sprint Race", "date": "2026-06-27" },
-        { "name": "Feature Race", "date": "2026-06-28" }
-      ] }
+      "additionalInfo": {
+        "sessions": [
+          { "name": "Sprint Race", "date": "2027-06-05", "time": "" },
+          { "name": "Feature Race", "date": "2027-06-06", "time": "" }
+        ]
+      }
     },
     {
       "idtrack": "UK.Silverstone.F2",
-      "name": "Round 7 - Silverstone",
-      "startDate": "2026-07-04",
-      "date": "2026-07-05",
+      "name": "Round 6 - Silverstone",
+      "startDate": "2027-07-03",
+      "date": "2027-07-04",
       "time": "",
-      "additionalInfo": { "sessions": [
-        { "name": "Sprint Race", "date": "2026-07-04" },
-        { "name": "Feature Race", "date": "2026-07-05" }
-      ] }
+      "additionalInfo": {
+        "sessions": [
+          { "name": "Sprint Race", "date": "2027-07-03", "time": "" },
+          { "name": "Feature Race", "date": "2027-07-04", "time": "" }
+        ]
+      }
     },
     {
-      "idtrack": "Belgium.Spa-Francorchamps.F2",
-      "name": "Round 8 - Spa-Francorchamps",
-      "startDate": "2026-07-18",
-      "date": "2026-07-19",
+      "idtrack": "Austria.Red_Bull_Ring.F2",
+      "name": "Round 7 - Red Bull Ring",
+      "startDate": "2027-07-10",
+      "date": "2027-07-11",
       "time": "",
-      "additionalInfo": { "sessions": [
-        { "name": "Sprint Race", "date": "2026-07-18" },
-        { "name": "Feature Race", "date": "2026-07-19" }
-      ] }
-    },
-    {
-      "idtrack": "Hungary.Hungaroring.F2",
-      "name": "Round 9 - Hungaroring",
-      "startDate": "2026-07-25",
-      "date": "2026-07-26",
-      "time": "",
-      "additionalInfo": { "sessions": [
-        { "name": "Sprint Race", "date": "2026-07-25" },
-        { "name": "Feature Race", "date": "2026-07-26" }
-      ] }
+      "additionalInfo": {
+        "sessions": [
+          { "name": "Sprint Race", "date": "2027-07-10", "time": "" },
+          { "name": "Feature Race", "date": "2027-07-11", "time": "" }
+        ]
+      }
     },
     {
       "idtrack": "Italy.Monza.F2",
-      "name": "Round 10 - Monza",
-      "startDate": "2026-09-05",
-      "date": "2026-09-06",
+      "name": "Round 8 - Monza",
+      "startDate": "2027-09-04",
+      "date": "2027-09-05",
       "time": "",
-      "additionalInfo": { "sessions": [
-        { "name": "Sprint Race", "date": "2026-09-05" },
-        { "name": "Feature Race", "date": "2026-09-06" }
-      ] }
+      "additionalInfo": {
+        "sessions": [
+          { "name": "Sprint Race", "date": "2027-09-04", "time": "" },
+          { "name": "Feature Race", "date": "2027-09-05", "time": "" }
+        ]
+      }
     },
     {
       "idtrack": "Spain.Madring.F2",
-      "name": "Round 11 - Madrid (Madring)",
-      "startDate": "2026-09-12",
-      "date": "2026-09-13",
+      "name": "Round 9 - Madrid (Madring)",
+      "startDate": "2027-09-11",
+      "date": "2027-09-12",
       "time": "",
-      "additionalInfo": { "sessions": [
-        { "name": "Sprint Race", "date": "2026-09-12" },
-        { "name": "Feature Race", "date": "2026-09-13" }
-      ] }
+      "additionalInfo": {
+        "sessions": [
+          { "name": "Sprint Race", "date": "2027-09-11", "time": "" },
+          { "name": "Feature Race", "date": "2027-09-12", "time": "" }
+        ]
+      }
     },
     {
       "idtrack": "Azerbaijan.Baku.F2",
-      "name": "Round 12 - Baku",
-      "startDate": "2026-09-25",
-      "date": "2026-09-26",
+      "name": "Round 10 - Baku",
+      "startDate": "2027-09-25",
+      "date": "2027-09-26",
       "time": "",
-      "additionalInfo": { "sessions": [
-        { "name": "Sprint Race", "date": "2026-09-25" },
-        { "name": "Feature Race", "date": "2026-09-26" }
-      ] }
+      "additionalInfo": {
+        "sessions": [
+          { "name": "Sprint Race", "date": "2027-09-25", "time": "" },
+          { "name": "Feature Race", "date": "2027-09-26", "time": "" }
+        ]
+      }
+    },
+    {
+      "idtrack": "Turkey.Istanbul_Park.F2",
+      "name": "Round 11 - Istanbul",
+      "startDate": "2027-10-02",
+      "date": "2027-10-03",
+      "time": "",
+      "additionalInfo": {
+        "sessions": [
+          { "name": "Sprint Race", "date": "2027-10-02", "time": "" },
+          { "name": "Feature Race", "date": "2027-10-03", "time": "" }
+        ]
+      }
+    },
+    {
+      "idtrack": "Mexico.Autodromo_Hermanos_Rodriguez.F2",
+      "name": "Round 12 - Mexico City",
+      "startDate": "2027-10-30",
+      "date": "2027-10-31",
+      "time": "",
+      "additionalInfo": {
+        "sessions": [
+          { "name": "Sprint Race", "date": "2027-10-30", "time": "" },
+          { "name": "Feature Race", "date": "2027-10-31", "time": "" }
+        ]
+      }
     },
     {
       "idtrack": "Qatar.Lusail_International_Circuit.F2",
       "name": "Round 13 - Lusail",
-      "startDate": "2026-11-28",
-      "date": "2026-11-29",
+      "startDate": "2027-12-04",
+      "date": "2027-12-05",
       "time": "",
-      "additionalInfo": { "sessions": [
-        { "name": "Sprint Race", "date": "2026-11-28" },
-        { "name": "Feature Race", "date": "2026-11-29" }
-      ] }
+      "additionalInfo": {
+        "sessions": [
+          { "name": "Sprint Race", "date": "2027-12-04", "time": "" },
+          { "name": "Feature Race", "date": "2027-12-05", "time": "" }
+        ]
+      }
     },
     {
       "idtrack": "AbuDhabi.Yas_Marina_Circuit.F2",
       "name": "Round 14 - Abu Dhabi",
-      "startDate": "2026-12-05",
-      "date": "2026-12-06",
+      "startDate": "2027-12-11",
+      "date": "2027-12-12",
       "time": "",
-      "additionalInfo": { "sessions": [
-        { "name": "Sprint Race", "date": "2026-12-05" },
-        { "name": "Feature Race", "date": "2026-12-06" }
-      ] }
+      "additionalInfo": {
+        "sessions": [
+          { "name": "Sprint Race", "date": "2027-12-11", "time": "" },
+          { "name": "Feature Race", "date": "2027-12-12", "time": "" }
+        ]
+      }
     }
   ]
 }

@@ -17,8 +17,65 @@
     },
     {
       "idtrack": "Italy.Naples.AmericasCup",
-      "name": "Louis Vuitton 38th America's Cup Match (opening day)",
-      "date": "2027-07-10",
+      "name": "Louis Vuitton Cup — Fleet Racing",
+      "startDate": "2027-05-22",
+      "date": "2027-05-23",
+      "time": ""
+    },
+    {
+      "idtrack": "Italy.Naples.AmericasCup",
+      "name": "Louis Vuitton Cup — Round Robins 1-2",
+      "startDate": "2027-05-26",
+      "date": "2027-05-31",
+      "time": ""
+    },
+    {
+      "idtrack": "Italy.Naples.AmericasCup",
+      "name": "Youth America's Cup",
+      "startDate": "2027-06-02",
+      "date": "2027-06-06",
+      "time": ""
+    },
+    {
+      "idtrack": "Italy.Naples.AmericasCup",
+      "name": "Louis Vuitton Cup — Round Robin 3",
+      "startDate": "2027-06-09",
+      "date": "2027-06-11",
+      "time": ""
+    },
+    {
+      "idtrack": "Italy.Naples.AmericasCup",
+      "name": "Louis Vuitton Cup — Repechage",
+      "startDate": "2027-06-12",
+      "date": "2027-06-13",
+      "time": ""
+    },
+    {
+      "idtrack": "Italy.Naples.AmericasCup",
+      "name": "Louis Vuitton Cup — Semi-finals",
+      "startDate": "2027-06-16",
+      "date": "2027-06-20",
+      "time": ""
+    },
+    {
+      "idtrack": "Italy.Naples.AmericasCup",
+      "name": "Louis Vuitton Cup — Final",
+      "startDate": "2027-06-26",
+      "date": "2027-07-04",
+      "time": ""
+    },
+    {
+      "idtrack": "Italy.Naples.AmericasCup",
+      "name": "Women's America's Cup",
+      "startDate": "2027-07-05",
+      "date": "2027-07-09",
+      "time": ""
+    },
+    {
+      "idtrack": "Italy.Naples.AmericasCup",
+      "name": "Louis Vuitton 38th America's Cup Match",
+      "startDate": "2027-07-10",
+      "date": "2027-07-19",
       "time": ""
     }
   ]

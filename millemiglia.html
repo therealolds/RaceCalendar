@@ -25,38 +25,58 @@
     <span class="page-head__title">Mille Miglia</span>
   </header>
 
-  <main class="wrap" style="padding-top:16px">
-    <div class="drive-stage">
-      <canvas class="drive-canvas" id="road"></canvas>
-      <div class="drive-overlay" id="overlay">
-        <div class="drive-overlay__title" id="overlay-title">Mille Miglia</div>
-        <div class="drive-overlay__sub" id="overlay-sub">Tap to drive</div>
-      </div>
-    </div>
-
-    <div class="drive-cluster">
-      <button class="drive-btn" id="steer-left" type="button" aria-label="Steer left">◀</button>
-      <div class="dash" aria-hidden="true">
-        <svg class="dash__speedo" id="speedo" viewBox="0 0 100 74"></svg>
-        <div class="dash__odo"><span id="odo">0000.0</span> km</div>
-        <div class="dash__brake" id="brake-gauge">
-          <span class="dash__brake-label">freni</span>
-          <span class="dash__brake-track"><span class="dash__brake-fill" id="brake-fill"></span></span>
+  <main class="wrap wrap--drive" style="padding-top:16px">
+    <div class="drive-cockpit">
+      <div class="drive-stage">
+        <canvas class="drive-canvas" id="road"></canvas>
+        <div class="drive-overlay" id="overlay">
+          <div class="drive-overlay__title" id="overlay-title">Mille Miglia</div>
+          <div class="drive-overlay__sub" id="overlay-sub">Tap to drive</div>
+        </div>
+        <div class="drive-next" id="next-town" hidden></div>
+        <div class="drive-toast" id="toast" role="status"></div>
+        <div class="drive-tools">
+          <button class="drive-tool" id="btn-pause" type="button" aria-label="Pause" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+          </button>
+          <button class="drive-tool" id="btn-sound" type="button" aria-label="Sound" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="drive-tool__on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="drive-tool__off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+          </button>
         </div>
       </div>
-      <button class="drive-btn" id="steer-right" type="button" aria-label="Steer right">▶</button>
+
+      <div class="drive-cluster">
+        <button class="drive-btn" id="steer-left" type="button" aria-label="Steer left">◀</button>
+        <div class="dash" aria-hidden="true">
+          <svg class="dash__speedo" id="speedo" viewBox="0 0 100 74"></svg>
+          <div class="dash__odo"><span id="odo">0000.0</span> km</div>
+          <div class="dash__brake" id="brake-gauge">
+            <span class="dash__brake-label">freni</span>
+            <span class="dash__brake-track"><span class="dash__brake-fill" id="brake-fill"></span></span>
+          </div>
+        </div>
+        <button class="drive-btn" id="steer-right" type="button" aria-label="Steer right">▶</button>
+      </div>
     </div>
 
     <section class="drive-help">
       <p>The car drives itself — and keeps getting faster. Hold the buttons
         (or the arrow keys) to steer, stay on the road, and slip past the
-        slower cars — but not on the oil. Squeeze both together — or hold
-        the dashboard — to brake, but mind the <em>freni</em> gauge: drag
-        the drums too long and they overheat, and you'll have no brakes
-        until they cool. Distance is your score.</p>
+        slower cars. Squeeze both together — or hold
+        the dashboard, or the space bar — to brake, but mind the
+        <em>freni</em> gauge: drag the drums too long and they overheat, and
+        you'll have no brakes until they cool. Distance is your score.</p>
+      <p>Oil on the road sends you sliding: the button that lights up is the
+        way out. Hold it, against the slide, until the car straightens, then
+        let go.</p>
+      <p>The road is different every time, the towns are those of the 1955
+        race: Brescia to Rome and back, 1,597 km. Each kilometre you drive
+        counts for a hundred of them.</p>
     </section>
 
-    <footer class="page-footer">Open roads, no speed limits — it’s 1955.</footer>
+    <footer class="page-footer">Open roads, no speed limits — it’s 1955.<br>
+      Engine: BMW 328 Mille Miglia, <a href="https://commons.wikimedia.org/wiki/File:BMW_328_Mille_Miglia_Touring_Coupe_(1939)_static.ogg" target="_blank" rel="noopener noreferrer">recorded by Edvvc</a>,
+      <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 3.0</a>, cut to a loop.</footer>
   </main>
 
   <script type="module" src="scripts/page-millemiglia.js"></script>

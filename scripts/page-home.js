@@ -6,7 +6,7 @@ import {
 } from './data.js';
 import {
   initShell, el, escapeHtml, sessionListEl,
-  fmtDayShort, fmtRange, timeLabel, relLabel
+  fmtDayShort, fmtRange, fmtEventRange, timeLabel, relLabel
 } from './ui.js';
 
 const state = {
@@ -49,6 +49,12 @@ function pool() {
   return state.favouritesOnly ? state.cals.filter(c => state.favourites.has(c.series.id)) : state.cals;
 }
 
+// Tie-break: calendars arrive in network order, and untimed events all share
+// the same key, so without this their order would change at every load.
+function bySeriesName(a, b) {
+  return a.cal.series.name.localeCompare(b.cal.series.name);
+}
+
 function collectDay(day) {
   const out = [];
   for (const cal of pool()) {
@@ -59,7 +65,7 @@ function collectDay(day) {
       out.push({ cal, race, timeZone, ...info });
     }
   }
-  out.sort((a, b) => a.sortKey - b.sortKey);
+  out.sort((a, b) => a.sortKey - b.sortKey || bySeriesName(a, b));
   return out;
 }
 
@@ -74,7 +80,7 @@ function badgeFor(entry) {
 function whenLine(entry) {
   const { race, timeZone, range } = entry;
   const raceTime = timeLabel(race.datetime_utc || race.date, race.time, timeZone);
-  const span = fmtRange(range.startDt, range.endDt);
+  const span = fmtEventRange(range);
   return raceTime ? `${span} · Race ${raceTime}` : span;
 }
 
@@ -181,7 +187,7 @@ function renderUpNext() {
   rows.sort((a, b) => {
     const at = a.next ? a.next.range.startDt.getTime() : Infinity;
     const bt = b.next ? b.next.range.startDt.getTime() : Infinity;
-    return at - bt;
+    return at - bt || bySeriesName(a, b);
   });
 
   rows.forEach(({ cal, next }) => {
@@ -196,7 +202,7 @@ function renderUpNext() {
     let live = false;
     if (next) {
       raceLine = escapeHtml(next.race.name);
-      dateLine = fmtRange(next.range.startDt, next.range.endDt);
+      dateLine = fmtEventRange(next.range);
       rel = relLabel(next.range.startDt, next.range.endDt);
       live = next.isToday;
     }

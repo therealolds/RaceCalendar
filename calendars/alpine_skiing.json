@@ -292,11 +292,13 @@
     {
       "idtrack": "Italy.Kronplatz.AlpineSki",
       "name": "Kronplatz (women)",
-      "date": "2027-01-19",
+      "startDate": "2027-01-19",
+      "date": "2027-01-20",
       "time": "",
       "additionalInfo": {
         "sessions": [
-          { "name": "Giant Slalom — Women", "date": "2027-01-19", "time": "" }
+          { "name": "Giant Slalom — Women", "date": "2027-01-19", "time": "" },
+          { "name": "Giant Slalom — Women", "date": "2027-01-20", "time": "" }
         ]
       }
     },
@@ -450,8 +452,8 @@
       }
     },
     {
-      "idtrack": "Norway.Narvik.AlpineSki",
-      "name": "Narvik (women)",
+      "idtrack": "Norway.Kvitfjell.AlpineSki",
+      "name": "Kvitfjell (women)",
       "startDate": "2027-03-12",
       "date": "2027-03-13",
       "time": "",

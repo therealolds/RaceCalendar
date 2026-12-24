@@ -1,0 +1,9 @@
+{
+  "id": "Turkey.Istanbul_Park.F3",
+  "name": "Istanbul Park",
+  "location": {
+    "city": "Istanbul",
+    "country": "Türkiye",
+    "timezone": "Europe/Istanbul"
+  }
+}

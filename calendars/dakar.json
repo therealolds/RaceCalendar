@@ -3,28 +3,28 @@
   "year": 2027,
   "races": [
     {
-      "name": "Dakar",
-      "date": "2027-01-15",
-      "startDate": "2027-01-01",
-      "time": "",
       "idtrack": "Dakar.2027",
+      "name": "Dakar",
+      "startDate": "2027-01-09",
+      "date": "2027-01-23",
+      "time": "",
       "additionalInfo": {
         "sessions": [
-          { "name": "Prologue: KAEC > KAEC", "date": "2027-01-01", "time": "" },
-          { "name": "Stage 1: KAEC > Yanbu", "date": "2027-01-02", "time": "" },
-          { "name": "Stage 2: Yanbu > AlUla", "date": "2027-01-03", "time": "" },
-          { "name": "Stage 3: AlUla > Hail", "date": "2027-01-04", "time": "" },
-          { "name": "Stage 4: Hail > Hail", "date": "2027-01-05", "time": "" },
-          { "name": "Stage 5: Hail > Al Duwadimi", "date": "2027-01-06", "time": "" },
-          { "name": "Stage 6: Al Duwadimi > Marathon refuge", "date": "2027-01-07", "time": "" },
-          { "name": "Stage 7: Marathon refuge > Bisha", "date": "2027-01-08", "time": "" },
-          { "name": "Rest day (Bisha)", "date": "2027-01-09", "time": "" },
-          { "name": "Stage 8: Bisha > Bisha", "date": "2027-01-10", "time": "" },
-          { "name": "Stage 9: Bisha > Wadi Ad-Dawasir", "date": "2027-01-11", "time": "" },
-          { "name": "Stage 10: Wadi Ad-Dawasir > Bisha", "date": "2027-01-12", "time": "" },
-          { "name": "Stage 11: Bisha > Al Bahah (marathon)", "date": "2027-01-13", "time": "" },
-          { "name": "Stage 12: Al Bahah (marathon) > KAEC", "date": "2027-01-14", "time": "" },
-          { "name": "Stage 13: KAEC > KAEC", "date": "2027-01-15", "time": "" }
+          { "name": "Prologue: Portimão > Portimão", "date": "2027-01-09", "time": "" },
+          { "name": "Stage 1: Portimão > Portimão", "date": "2027-01-10", "time": "" },
+          { "name": "Transfer: Portimão > Bouarfa", "date": "2027-01-11", "time": "" },
+          { "name": "Stage 2: Bouarfa > Bouarfa", "date": "2027-01-12", "time": "" },
+          { "name": "Stage 3: Bouarfa > Bouarfa", "date": "2027-01-13", "time": "" },
+          { "name": "Stage 4: Bouarfa > Zagora", "date": "2027-01-14", "time": "" },
+          { "name": "Stage 5: Zagora > Zagora", "date": "2027-01-15", "time": "" },
+          { "name": "Stage 6: Zagora > Agadir", "date": "2027-01-16", "time": "" },
+          { "name": "Rest day (Agadir)", "date": "2027-01-17", "time": "" },
+          { "name": "Stage 7: Agadir > Smara", "date": "2027-01-18", "time": "" },
+          { "name": "Stage 8: Smara > Marathon refuge", "date": "2027-01-19", "time": "" },
+          { "name": "Stage 9: Marathon refuge > Smara", "date": "2027-01-20", "time": "" },
+          { "name": "Stage 10: Smara > Smara", "date": "2027-01-21", "time": "" },
+          { "name": "Stage 11: Smara > Marrakech", "date": "2027-01-22", "time": "" },
+          { "name": "Stage 12: Marrakech > Marrakech", "date": "2027-01-23", "time": "" }
         ]
       }
     }

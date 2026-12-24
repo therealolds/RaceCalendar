@@ -1,0 +1,9 @@
+{
+  "id": "Mexico.Cancun.OpenWater",
+  "name": "Cancún",
+  "location": {
+    "city": "Cancún",
+    "country": "Mexico",
+    "timezone": "America/Cancun"
+  }
+}

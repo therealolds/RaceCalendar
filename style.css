@@ -1190,6 +1190,12 @@ details.past-fold:not([open]) { border-bottom: none; }
   touch-action: none;
 }
 
+/* on short phones, give up some road so the controls clear the bottom nav
+   (page head, padding and the cluster take 198px) */
+.drive-cockpit .drive-canvas {
+  height: min(62vh, 520px, max(220px, 100svh - 206px - var(--nav-h) - env(safe-area-inset-bottom)));
+}
+
 .drive-overlay {
   position: absolute;
   inset: 0;
@@ -1222,6 +1228,86 @@ details.past-fold:not([open]) { border-bottom: none; }
   font-size: 0.9rem;
   font-style: italic;
   opacity: 0.85;
+}
+
+/* next town (left), pause and sound (right), over the sky */
+.drive-next,
+.drive-tools {
+  position: absolute;
+  top: 8px;
+  z-index: 3;
+}
+
+.drive-next {
+  left: 8px;
+  padding: 4px 9px;
+  background: rgba(20, 17, 11, 0.6);
+  border-radius: var(--radius);
+  color: #e8e2cf;
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+  pointer-events: none;
+}
+
+.drive-next[hidden] { display: none; }
+
+.drive-tools {
+  right: 8px;
+  display: flex;
+  gap: 6px;
+}
+
+.drive-tool {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  background: rgba(20, 17, 11, 0.6);
+  border: none;
+  border-radius: var(--radius);
+  color: #e8e2cf;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.drive-tool[hidden] { display: none; }
+.drive-tool svg { width: 22px; height: 22px; }
+.drive-tool[aria-pressed="false"] .drive-tool__on,
+.drive-tool[aria-pressed="true"] .drive-tool__off { display: none; }
+
+/* the town's name as its banner goes by */
+.drive-toast {
+  position: absolute;
+  top: 17%;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  padding-inline: 12px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: #fdfcf8;
+  text-shadow: 0 2px 8px rgba(20, 17, 11, 0.8);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.drive-toast small {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-style: italic;
+}
+
+.drive-toast.is-on { animation: drive-toast 2.4s ease-out; }
+
+@keyframes drive-toast {
+  0% { opacity: 0; transform: translateY(8px); }
+  10%, 75% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
 }
 
 /* steering buttons flanking the dashboard binnacle, which overlaps
@@ -1351,6 +1437,41 @@ details.past-fold:not([open]) { border-bottom: none; }
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-fg);
+}
+
+/* phone on its side: a steer button under each thumb, dashboard beside
+   the road, everything between the page head and the bottom nav */
+@media (orientation: landscape) and (max-height: 500px) {
+  .wrap--drive {
+    max-width: none;
+    padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+  }
+  .drive-cockpit {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr) 150px 84px;
+    gap: 10px;
+  }
+  .drive-cockpit .drive-cluster { display: contents; }
+  .drive-cockpit .drive-stage { grid-area: 1 / 2; }
+  .drive-cockpit .dash { grid-area: 1 / 3; align-self: center; border-radius: 14px; }
+  #steer-left { grid-area: 1 / 1; }
+  #steer-right { grid-area: 1 / 4; }
+  .drive-cockpit .drive-canvas {
+    height: max(170px, 100vh - 80px - var(--nav-h));
+    height: max(170px, 100svh - 80px - var(--nav-h) - env(safe-area-inset-bottom));
+  }
+}
+
+/* sliding on oil: this is the button that saves you */
+.drive-btn.is-hint {
+  background: #d9a441;
+  border-color: #d9a441;
+  color: #211d14;
+  animation: drive-hint 0.3s ease-in-out infinite alternate;
+}
+
+@keyframes drive-hint {
+  to { background: #f6d98a; }
 }
 
 /* ------------------------------------------------------------

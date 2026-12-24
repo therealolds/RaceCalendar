@@ -1,107 +1,113 @@
 {
   "championship": "NTT IndyCar Series",
-  "year": 2026,
+  "year": 2027,
   "races": [
     {
       "idtrack": "USA.St_Petersburg.IndyCar",
       "name": "Firestone Grand Prix of St. Petersburg",
-      "date": "2026-03-01",
+      "date": "2027-03-07",
       "time": ""
     },
     {
       "idtrack": "USA.Phoenix_Raceway.IndyCar",
-      "name": "Good Ranchers 250",
-      "date": "2026-03-07",
+      "name": "Wurth 250 (Phoenix)",
+      "date": "2027-03-13",
       "time": ""
     },
     {
       "idtrack": "USA.Arlington.IndyCar",
       "name": "Java House Grand Prix of Arlington",
-      "date": "2026-03-15",
+      "date": "2027-03-21",
       "time": ""
     },
     {
       "idtrack": "USA.Barber_Motorsports_Park.IndyCar",
       "name": "Children's of Alabama Indy Grand Prix",
-      "date": "2026-03-29",
+      "date": "2027-04-04",
       "time": ""
     },
     {
       "idtrack": "USA.Long_Beach.IndyCar",
       "name": "Acura Grand Prix of Long Beach",
-      "date": "2026-04-19",
+      "date": "2027-04-18",
+      "time": ""
+    },
+    {
+      "idtrack": "USA.Kansas_Speedway.IndyCar",
+      "name": "Kansas Speedway",
+      "date": "2027-05-08",
       "time": ""
     },
     {
       "idtrack": "USA.Indianapolis_Motor_Speedway.IndyCar",
       "name": "Sonsio Grand Prix (IMS road course)",
-      "date": "2026-05-09",
-      "time": "16:30"
+      "date": "2027-05-15",
+      "time": ""
     },
     {
       "idtrack": "USA.Indianapolis_Motor_Speedway.IndyCar",
-      "name": "Indianapolis 500 (110th running)",
-      "date": "2026-05-24",
+      "name": "Indianapolis 500 (111th running)",
+      "date": "2027-05-30",
       "time": ""
     },
     {
       "idtrack": "USA.Detroit.IndyCar",
       "name": "Chevrolet Detroit Grand Prix",
-      "date": "2026-05-31",
+      "date": "2027-06-06",
       "time": ""
     },
     {
       "idtrack": "USA.World_Wide_Technology_Raceway.IndyCar",
       "name": "Bommarito Automotive Group 500",
-      "date": "2026-06-07",
+      "date": "2027-06-13",
       "time": ""
     },
     {
       "idtrack": "USA.Road_America.IndyCar",
       "name": "XPEL Grand Prix at Road America",
-      "date": "2026-06-21",
+      "date": "2027-06-27",
       "time": ""
     },
     {
       "idtrack": "USA.Mid-Ohio.IndyCar",
       "name": "Honda Indy 200 at Mid-Ohio",
-      "date": "2026-07-05",
+      "date": "2027-07-04",
       "time": ""
     },
     {
-      "idtrack": "USA.Nashville_Superspeedway.IndyCar",
-      "name": "Borchetta Bourbon Music City Grand Prix",
-      "date": "2026-07-19",
+      "idtrack": "Spain.Circuit_de_Catalunya.IndyCar",
+      "name": "IndyCar Grand Prix of Barcelona",
+      "date": "2027-07-18",
       "time": ""
     },
     {
       "idtrack": "USA.Portland_International_Raceway.IndyCar",
       "name": "OnlyBulls Grand Prix of Portland",
-      "date": "2026-08-09",
+      "date": "2027-08-01",
       "time": ""
     },
     {
       "idtrack": "Canada.Markham.IndyCar",
       "name": "Ontario Honda Dealers Indy at Markham",
-      "date": "2026-08-16",
-      "time": ""
-    },
-    {
-      "idtrack": "USA.Washington_DC.IndyCar",
-      "name": "Freedom 250 Grand Prix of Washington, D.C.",
-      "date": "2026-08-23",
+      "date": "2027-08-15",
       "time": ""
     },
     {
       "idtrack": "USA.Milwaukee_Mile.IndyCar",
-      "name": "Snap-on Makers and Fixers 250",
-      "date": "2026-08-29",
+      "name": "Snap-on INDYCAR Weekend (Milwaukee) - Race 1",
+      "date": "2027-08-28",
+      "time": ""
+    },
+    {
+      "idtrack": "USA.Milwaukee_Mile.IndyCar",
+      "name": "Snap-on INDYCAR Weekend (Milwaukee) - Race 2",
+      "date": "2027-08-29",
       "time": ""
     },
     {
       "idtrack": "USA.Laguna_Seca.IndyCar",
       "name": "IndyCar Grand Prix of Monterey",
-      "date": "2026-09-06",
+      "date": "2027-09-05",
       "time": ""
     }
   ]

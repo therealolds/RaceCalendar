@@ -5,6 +5,7 @@ America's Cup and more. Plain HTML/CSS/JS, no build step: every page reads its c
 from the JSON files in this repo.
 
 **Times are entered in the track's local timezone and shown in the visitor's timezone.**
+When the time is not known, the venue's own date is shown, marked with a `*`.
 
 ## Pages
 
@@ -50,7 +51,8 @@ Notes:
 - `date`/`time` are **local to the track** (looked up from the track's `timezone`).
 - Multi-day events (rallies, Dakar) also set `"startDate"`. Sessions/stages appear on
   the day they happen.
-- `time` may be empty (`""`) when unknown — the site then hides the time.
+- `time` may be empty (`""`) when unknown — the site then hides the time and shows the
+  date exactly as written here (no timezone conversion), followed by a `*`.
 - `idtrack` may be empty for events without a fixed venue.
 
 ## ➕ Adding a new series
@@ -138,6 +140,16 @@ track-index.json      idtrack → timezone map (one line per track, see above)
 scripts/data.js       data loading + all date/timezone logic (no DOM)
 scripts/ui.js         app shell (bottom nav, offline banner) + shared widgets
 scripts/page-*.js     one small controller per page
+scripts/millemiglia-*.js  the cars and the skyline of the Mille Miglia game
+landmarks/*.svg       the towns' monuments in the Mille Miglia game
+sounds/engine.wav     its engine loop (credits below)
 style.css             design tokens at the top, one section per component
 sw.js                 offline cache (bump the CACHE constant when restructuring files)
 ```
+
+## Credits
+
+`sounds/engine.wav` is a loop cut from
+[BMW 328 Mille Miglia Touring Coupe (1939) static.ogg](https://commons.wikimedia.org/wiki/File:BMW_328_Mille_Miglia_Touring_Coupe_(1939)_static.ogg)
+by Edvvc, equalised and looped, under the same licence:
+[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).

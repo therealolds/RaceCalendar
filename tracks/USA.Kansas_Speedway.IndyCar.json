@@ -1,0 +1,9 @@
+{
+  "id": "USA.Kansas_Speedway.IndyCar",
+  "name": "Kansas Speedway",
+  "location": {
+    "city": "Kansas City, Kansas",
+    "country": "USA",
+    "timezone": "America/Chicago"
+  }
+}

@@ -70,6 +70,18 @@ export function fmtRange(startDt, endDt) {
   }
 }
 
+// Dates without a known time are the venue's own, not converted: they carry
+// this mark, explained by TIME_NOTE at the bottom of the page.
+export const VENUE_DATE_MARK = '*';
+export const TIME_NOTE = 'All times are shown in your local timezone.<br>' +
+  `${VENUE_DATE_MARK} Start time not available: date is the venue’s local date.`;
+
+// Dates of an event, from the range built by getRaceRange().
+export function fmtEventRange(range) {
+  const span = fmtRange(range.startDt, range.endDt);
+  return span && range.venueDate ? span + VENUE_DATE_MARK : span;
+}
+
 // Time of a session/race, only when the data actually has one.
 export function timeLabel(dateSrc, timeSrc, timeZone) {
   if (!hasExplicitTime(dateSrc, timeSrc)) return null;

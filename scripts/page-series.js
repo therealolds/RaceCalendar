@@ -3,11 +3,11 @@
 import {
   getSeries, loadSeriesCalendar, loadTrack, nextRaceEntry,
   getRaceRange, getSessions, getSessionsForDay, parseEventDateTime,
-  isFiniteDate, toLocalDay, dateKey, today
+  hasExplicitTime, isFiniteDate, toLocalDay, dateKey, today
 } from './data.js';
 import {
   initShell, el, escapeHtml, sessionListEl,
-  fmtDayShort, fmtRange, timeLabel, relLabel
+  fmtDayShort, fmtEventRange, timeLabel, relLabel, VENUE_DATE_MARK, TIME_NOTE
 } from './ui.js';
 
 const root = document.getElementById('series-root');
@@ -56,8 +56,9 @@ function scheduleEl(race, timeZone) {
   [...byDay.entries()]
     .sort((a, b) => (a[1].dt?.getTime() || 0) - (b[1].dt?.getTime() || 0))
     .forEach(([key, group]) => {
+      const untimed = group.items.some(s => !hasExplicitTime(s.datetime_utc || s.date, s.time));
       box.appendChild(el('div', 'schedule__day',
-        key === 'tbd' ? 'Date TBD' : fmtDayShort(group.dt)));
+        key === 'tbd' ? 'Date TBD' : fmtDayShort(group.dt) + (untimed ? VENUE_DATE_MARK : '')));
       box.appendChild(sessionListEl(group.items, timeZone));
     });
   return box;
@@ -85,7 +86,7 @@ function trackPanelEl(track) {
 
 function raceDateLine(race, range, timeZone) {
   const raceTime = timeLabel(race.datetime_utc || race.date, race.time, timeZone);
-  const span = fmtRange(range.startDt, range.endDt);
+  const span = fmtEventRange(range);
   return raceTime ? `${span} · Race ${raceTime}` : span;
 }
 
@@ -139,7 +140,7 @@ function raceRowEl(cal, race, timeZone, { past = false, isNext = false } = {}) {
   const head = el('button', 'race-row__head');
   head.setAttribute('aria-expanded', 'false');
   head.innerHTML = `
-    <span class="race-row__date">${fmtRange(range.startDt, range.endDt)}</span>
+    <span class="race-row__date">${fmtEventRange(range)}</span>
     <span class="race-row__name">${escapeHtml(race.name)}</span>
     <svg class="race-row__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
   `;
@@ -242,7 +243,7 @@ async function main() {
     root.appendChild(season);
   }
 
-  root.appendChild(el('footer', 'page-footer', 'All times are shown in your local timezone.'));
+  root.appendChild(el('footer', 'page-footer', TIME_NOTE));
 }
 
 main();

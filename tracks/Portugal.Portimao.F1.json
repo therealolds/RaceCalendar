@@ -1,0 +1,12 @@
+{
+  "id": "Portugal.Portimao.F1",
+  "name": "Algarve International Circuit",
+  "length_km": 4.653,
+  "turns": 15,
+  "lap_record": "1:18.750 (Hamilton, 2020)",
+  "location": {
+    "city": "Portimão",
+    "country": "Portugal",
+    "timezone": "Europe/Lisbon"
+  }
+}

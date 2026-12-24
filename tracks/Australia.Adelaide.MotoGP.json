@@ -1,0 +1,9 @@
+{
+  "id": "Australia.Adelaide.MotoGP",
+  "name": "Adelaide Street Circuit",
+  "location": {
+    "city": "Adelaide",
+    "country": "Australia",
+    "timezone": "Australia/Adelaide"
+  }
+}

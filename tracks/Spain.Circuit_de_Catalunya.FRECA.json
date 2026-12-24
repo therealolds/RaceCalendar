@@ -1,0 +1,9 @@
+{
+  "id": "Spain.Circuit_de_Catalunya.FRECA",
+  "name": "Circuit de Barcelona-Catalunya",
+  "location": {
+    "city": "Montmeló",
+    "country": "Spain",
+    "timezone": "Europe/Madrid"
+  }
+}

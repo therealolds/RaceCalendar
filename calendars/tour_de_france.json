@@ -13,7 +13,27 @@
           { "name": "Stage 1: Edinburgh > Carlisle", "date": "2027-07-02", "time": "" },
           { "name": "Stage 2: Keswick > Liverpool", "date": "2027-07-03", "time": "" },
           { "name": "Stage 3: Welshpool > Cardiff", "date": "2027-07-04", "time": "" },
-          { "name": "Final stage: Paris", "date": "2027-07-25", "time": "" }
+          { "name": "Rest day (Cherbourg-en-Cotentin)", "date": "2027-07-05", "time": "" },
+          { "name": "Stage 4: Cherbourg-en-Cotentin > Cherbourg-en-Cotentin", "date": "2027-07-06", "time": "" },
+          { "name": "Stage 5: Pontorson > Plumelec", "date": "2027-07-07", "time": "" },
+          { "name": "Stage 6: Vannes > Angers", "date": "2027-07-08", "time": "" },
+          { "name": "Stage 7: Blois > Chambord (ITT)", "date": "2027-07-09", "time": "" },
+          { "name": "Stage 8: Bourges > Le Creusot", "date": "2027-07-10", "time": "" },
+          { "name": "Stage 9: Villars-les-Dombes > Grand Colombier", "date": "2027-07-11", "time": "" },
+          { "name": "Rest day (Haute-Savoie)", "date": "2027-07-12", "time": "" },
+          { "name": "Stage 10: Annecy > Sallanches", "date": "2027-07-13", "time": "" },
+          { "name": "Stage 11: Cluses > Les Saisies", "date": "2027-07-14", "time": "" },
+          { "name": "Stage 12: Chambéry > Valence", "date": "2027-07-15", "time": "" },
+          { "name": "Stage 13: Aubenas > Montpellier", "date": "2027-07-16", "time": "" },
+          { "name": "Stage 14: Montpellier > Mende", "date": "2027-07-17", "time": "" },
+          { "name": "Stage 15: Rodez > Albi", "date": "2027-07-18", "time": "" },
+          { "name": "Rest day (Toulouse)", "date": "2027-07-19", "time": "" },
+          { "name": "Stage 16: Toulouse > Toulouse (ITT)", "date": "2027-07-20", "time": "" },
+          { "name": "Stage 17: Muret > Pau", "date": "2027-07-21", "time": "" },
+          { "name": "Stage 18: Pau > Saint-Lary-Soulan Col du Portet", "date": "2027-07-22", "time": "" },
+          { "name": "Stage 19: Hasparren > Laruns", "date": "2027-07-23", "time": "" },
+          { "name": "Stage 20: Maubourguet > Libourne", "date": "2027-07-24", "time": "" },
+          { "name": "Stage 21: Saint-Quentin-en-Yvelines > Paris Champs-Élysées", "date": "2027-07-25", "time": "" }
         ]
       }
     }

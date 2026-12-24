@@ -1,11 +1,11 @@
 {
   "championship": "GT2 European Series",
-  "year": 2026,
+  "year": 2027,
   "races": [
-    { "idtrack": "Italy.Monza.GT2", "name": "Round 1 - Monza (2 races)", "startDate": "2026-05-30", "date": "2026-05-31", "time": "" },
-    { "idtrack": "Belgium.Spa-Francorchamps.GT2", "name": "Round 2 - Spa-Francorchamps (2 races)", "startDate": "2026-06-20", "date": "2026-06-21", "time": "" },
-    { "idtrack": "Italy.Misano.GT2", "name": "Round 3 - Misano (2 races)", "startDate": "2026-07-18", "date": "2026-07-19", "time": "" },
-    { "idtrack": "Netherlands.Zandvoort.GT2", "name": "Round 4 - Zandvoort (2 races)", "startDate": "2026-09-19", "date": "2026-09-20", "time": "" },
-    { "idtrack": "Portugal.Portimao.GT2", "name": "Round 5 - Portimão (2 races)", "startDate": "2026-10-17", "date": "2026-10-18", "time": "" }
+    { "idtrack": "France.Paul_Ricard.GT2", "name": "Round 1 - Paul Ricard (2 races)", "startDate": "2027-04-17", "date": "2027-04-18", "time": "" },
+    { "idtrack": "Italy.Imola.GT2", "name": "Round 2 - Imola (2 races)", "startDate": "2027-05-22", "date": "2027-05-23", "time": "" },
+    { "idtrack": "Italy.Misano.GT2", "name": "Round 3 - Misano (2 races)", "startDate": "2027-07-17", "date": "2027-07-18", "time": "" },
+    { "idtrack": "Germany.Nurburgring.GT2", "name": "Round 4 - Nürburgring (2 races)", "startDate": "2027-08-28", "date": "2027-08-29", "time": "" },
+    { "idtrack": "Hungary.Hungaroring.GT2", "name": "Round 5 - Hungaroring (2 races)", "startDate": "2027-10-02", "date": "2027-10-03", "time": "" }
   ]
 }

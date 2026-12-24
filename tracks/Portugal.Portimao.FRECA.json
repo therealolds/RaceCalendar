@@ -1,0 +1,9 @@
+{
+  "id": "Portugal.Portimao.FRECA",
+  "name": "Algarve International Circuit",
+  "location": {
+    "city": "Portimão",
+    "country": "Portugal",
+    "timezone": "Europe/Lisbon"
+  }
+}

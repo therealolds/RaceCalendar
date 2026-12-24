@@ -1,0 +1,9 @@
+{
+  "id": "Italy.Imola.E4",
+  "name": "Autodromo Enzo e Dino Ferrari",
+  "location": {
+    "city": "Imola",
+    "country": "Italy",
+    "timezone": "Europe/Rome"
+  }
+}

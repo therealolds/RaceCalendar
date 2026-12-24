@@ -1,0 +1,9 @@
+{
+  "id": "Mexico.Autodromo_Hermanos_Rodriguez.F2",
+  "name": "Autódromo Hermanos Rodríguez",
+  "location": {
+    "city": "Mexico City",
+    "country": "Mexico",
+    "timezone": "America/Mexico_City"
+  }
+}

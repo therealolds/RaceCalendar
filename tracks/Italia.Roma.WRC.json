@@ -1,0 +1,9 @@
+{
+  "id": "Italia.Roma.WRC",
+  "name": "Rally d'Italia",
+  "location": {
+    "city": "Rome",
+    "country": "Italy",
+    "timezone": "Europe/Rome"
+  }
+}

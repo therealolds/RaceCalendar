@@ -1,0 +1,9 @@
+{
+  "id": "Germany.Nurburgring.GT2",
+  "name": "Nürburgring",
+  "location": {
+    "city": "Nürburg",
+    "country": "Germany",
+    "timezone": "Europe/Berlin"
+  }
+}

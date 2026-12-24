@@ -1,0 +1,9 @@
+{
+  "id": "SaudiArabia.Jeddah.F3",
+  "name": "Jeddah Corniche Circuit",
+  "location": {
+    "city": "Jeddah",
+    "country": "Saudi Arabia",
+    "timezone": "Asia/Riyadh"
+  }
+}

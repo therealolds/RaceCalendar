@@ -1,0 +1,9 @@
+{
+  "id": "Hungary.Hungaroring.GT2",
+  "name": "Hungaroring",
+  "location": {
+    "city": "Mogyoród",
+    "country": "Hungary",
+    "timezone": "Europe/Budapest"
+  }
+}

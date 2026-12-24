@@ -1,0 +1,9 @@
+{
+  "id": "Spain.Jerez.GB3",
+  "name": "Circuito de Jerez",
+  "location": {
+    "city": "Jerez de la Frontera",
+    "country": "Spain",
+    "timezone": "Europe/Madrid"
+  }
+}

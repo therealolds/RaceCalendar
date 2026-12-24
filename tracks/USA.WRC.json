@@ -1,0 +1,9 @@
+{
+  "id": "USA.WRC",
+  "name": "Rally US",
+  "location": {
+    "city": "Knoxville, Tennessee",
+    "country": "USA",
+    "timezone": "America/New_York"
+  }
+}

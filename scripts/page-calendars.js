@@ -1,7 +1,7 @@
 /* Calendars page: all series grouped by category, with their next race. */
 
 import { loadSeriesList, loadSeriesCalendar, nextRaceEntry, favouriteIds } from './data.js';
-import { initShell, el, escapeHtml, fmtRange, relLabel, tagLabel } from './ui.js';
+import { initShell, el, escapeHtml, fmtEventRange, relLabel, tagLabel, TIME_NOTE } from './ui.js';
 
 const TAG_ORDER = ['motorsport', 'nautical', 'cycling', 'athletic', 'swimming', 'equestrian', 'skiing'];
 
@@ -34,7 +34,7 @@ function seriesTile(s, favourites) {
       const rel = relLabel(next.range.startDt, next.range.endDt);
       const relText = (rel === 'Today' || rel === 'In progress') ? ` · ${rel}!` : ` · ${rel.toLowerCase()}`;
       nextLine.textContent =
-        `Next: ${next.race.name} · ${fmtRange(next.range.startDt, next.range.endDt)}${relText}`;
+        `Next: ${next.race.name} · ${fmtEventRange(next.range)}${relText}`;
     })
     .catch(() => { nextLine.textContent = 'Calendar unavailable'; });
 
@@ -63,6 +63,7 @@ async function main() {
       group.forEach(s => grid.appendChild(seriesTile(s, favourites)));
       root.appendChild(grid);
     });
+    root.appendChild(el('footer', 'page-footer', TIME_NOTE));
   } catch (err) {
     console.error(err);
     root.innerHTML = '<div class="empty">Could not load series list.</div>';

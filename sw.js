@@ -1,4 +1,4 @@
-const CACHE = 'racecalendar-v27';
+const CACHE = 'racecalendar-v28';
 
 // Static app shell. Calendars, logos and backgrounds are added dynamically
 // from series.json, so adding a series never requires touching this file.
@@ -32,7 +32,26 @@ const SHELL = [
   './scripts/page-lightsout.js',
   './scripts/page-pitstop.js',
   './scripts/page-millemiglia.js',
+  './scripts/millemiglia-cars.js',
+  './scripts/millemiglia-horizon.js',
   './scripts/page-preferences.js',
+  './sounds/engine.wav',
+  './landmarks/verona.svg',
+  './landmarks/padova.svg',
+  './landmarks/ferrara.svg',
+  './landmarks/ravenna.svg',
+  './landmarks/rimini.svg',
+  './landmarks/ancona.svg',
+  './landmarks/pescara.svg',
+  './landmarks/laquila.svg',
+  './landmarks/roma.svg',
+  './landmarks/siena.svg',
+  './landmarks/firenze.svg',
+  './landmarks/bologna.svg',
+  './landmarks/modena.svg',
+  './landmarks/cremona.svg',
+  './landmarks/mantova.svg',
+  './landmarks/brescia.svg',
 ];
 
 self.addEventListener('install', e => {

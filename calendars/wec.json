@@ -1,54 +1,60 @@
 {
   "championship": "FIA World Endurance Championship",
-  "year": 2026,
+  "year": 2027,
   "races": [
     {
       "idtrack": "Qatar.Lusail_International_Circuit.F1",
       "name": "Qatar 1812km",
-      "date": "2026-03-28",
+      "date": "2027-03-27",
       "time": ""
     },
     {
       "idtrack": "Italy.Imola.WEC",
       "name": "6 Hours of Imola",
-      "date": "2026-04-19",
+      "date": "2027-04-11",
+      "time": ""
+    },
+    {
+      "idtrack": "UK.Circuit_Silverstone.F1",
+      "name": "6 Hours of Silverstone",
+      "date": "2027-04-25",
       "time": ""
     },
     {
       "idtrack": "Belgium.Spa-Francorchamps.F1",
       "name": "6 Hours of Spa-Francorchamps",
-      "date": "2026-05-09",
+      "date": "2027-05-15",
       "time": ""
     },
     {
       "idtrack": "France.Le_Mans.WEC",
       "name": "24 Hours of Le Mans",
-      "startDate": "2026-06-13",
-      "date": "2026-06-14",
+      "startDate": "2027-06-12",
+      "date": "2027-06-13",
       "time": ""
     },
     {
       "idtrack": "Brazil.Autodromo_Jose_Carlos_Pace_(AKA_Interlagos).F1",
       "name": "6 Hours of São Paulo",
-      "date": "2026-07-12",
+      "date": "2027-07-11",
       "time": ""
     },
     {
       "idtrack": "USA.Austin.COTA.F1",
       "name": "Lone Star Le Mans",
-      "date": "2026-09-06",
+      "date": "2027-09-12",
       "time": ""
     },
     {
       "idtrack": "Japan.Fuji.WEC",
       "name": "6 Hours of Fuji",
-      "date": "2026-09-27",
+      "date": "2027-09-26",
       "time": ""
     },
     {
       "idtrack": "Bahrain.Bahrain_International_Circuit.F1",
       "name": "8 Hours of Bahrain",
-      "date": "2026-11-07",
+      "date": "2027-11-06",
       "time": ""
     }
   ]

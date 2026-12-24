@@ -1,0 +1,11 @@
+{
+  "id": "Brazil.Goiania.MotoGP",
+  "name": "Autódromo Internacional Ayrton Senna",
+  "length_km": 3.835,
+  "turns": 14,
+  "location": {
+    "city": "Goiânia",
+    "country": "Brazil",
+    "timezone": "America/Sao_Paulo"
+  }
+}

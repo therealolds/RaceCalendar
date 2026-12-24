@@ -82,6 +82,8 @@ function loadTrackIndex() {
 // --- Timezone-aware date parsing ------------------------------------------
 // Calendar times are written in the track's local timezone; we convert them
 // to real instants so the browser can display them in the user's timezone.
+// Without a time there is no instant to convert: the date is kept exactly as
+// written (the venue's date) and the UI marks it with an asterisk.
 
 function getTimeZoneOffsetMs(timeZone, date) {
   const dtf = new Intl.DateTimeFormat('en-US', {
@@ -125,7 +127,10 @@ export function parseEventDateTime(dateStr, timeStr, timeZone) {
     return new Date(dateStr);
   }
   const [y, m, d] = String(dateStr).split('-').map(Number);
-  const [hh, mm] = String(timeStr || '00:00').split(':').map(Number);
+  if (!hasExplicitTime(dateStr, timeStr)) {
+    return new Date(y, (m || 1) - 1, d || 1);
+  }
+  const [hh, mm] = String(timeStr).split(':').map(Number);
   if (timeZone) {
     const offsetMinutes = parseUtcOffsetMinutes(timeZone);
     if (offsetMinutes !== null) {
@@ -189,37 +194,31 @@ function isMultiDayRace(race, series) {
 // Start/end instants of an event. Multi-day events (rallies, Dakar) use
 // startDate→date; otherwise the range grows to cover all listed sessions
 // so that practice/qualifying days count as part of the event.
+// venueDate is true when the start or the end has no known time, i.e. it is
+// the venue's own date rather than one converted to the user's timezone.
 export function getRaceRange(race, series, timeZone) {
   const multiDay = isMultiDayRace(race, series);
-  const sessionDts = getSessions(race)
-    .map(s => parseEventDateTime(s.datetime_utc || s.date, s.time, timeZone))
-    .filter(isFiniteDate);
+  const point = (dateSrc, timeSrc) => ({
+    dt: parseEventDateTime(dateSrc, timeSrc, timeZone),
+    timed: hasExplicitTime(dateSrc, timeSrc)
+  });
+  const isValid = p => Boolean(p) && isFiniteDate(p.dt);
 
-  let startDt = null;
-  let endDt = null;
+  let start = race.startDate ? point(race.startDate, race.time) : null;
+  let end = race.date ? point(race.date, race.time) : null;
 
-  if (race.startDate) {
-    startDt = parseEventDateTime(race.startDate, race.time, timeZone);
-  }
-  if (race.date) {
-    endDt = parseEventDateTime(race.date, race.time, timeZone);
-  }
+  getSessions(race)
+    .map(s => point(s.datetime_utc || s.date, s.time))
+    .filter(isValid)
+    .forEach(p => {
+      if (!isValid(start) || p.dt < start.dt) start = p;
+      if (!isValid(end) || p.dt > end.dt) end = p;
+    });
 
-  if (sessionDts.length) {
-    const minS = new Date(Math.min(...sessionDts.map(d => d.getTime())));
-    const maxS = new Date(Math.max(...sessionDts.map(d => d.getTime())));
-    if (!isFiniteDate(startDt) || minS < startDt) startDt = minS;
-    if (!isFiniteDate(endDt) || maxS > endDt) endDt = maxS;
-  }
+  if (!isValid(start)) start = point(race.datetime_utc || race.date, race.time);
+  if (!isValid(end)) end = start;
 
-  if (!isFiniteDate(startDt)) {
-    startDt = raceMainDateTime(race, timeZone);
-  }
-  if (!isFiniteDate(endDt)) {
-    endDt = startDt;
-  }
-
-  return { startDt, endDt, multiDay };
+  return { startDt: start.dt, endDt: end.dt, multiDay, venueDate: !start.timed || !end.timed };
 }
 
 export function getSessionsForDay(race, targetDay, timeZone) {
@@ -248,11 +247,12 @@ export function activeOnDay(race, series, timeZone, day) {
   // else end of day (untimed stages sink to the bottom).
   let sortKey = target.getTime() + 24 * 3600 * 1000;
   const timed = sessions
+    .filter(s => hasExplicitTime(s.datetime_utc || s.date, s.time))
     .map(s => parseEventDateTime(s.datetime_utc || s.date, s.time, timeZone))
     .filter(isFiniteDate);
   if (timed.length) {
     sortKey = Math.min(...timed.map(d => d.getTime()));
-  } else if (isRaceDay && isFiniteDate(raceDt)) {
+  } else if (isRaceDay && hasExplicitTime(race.datetime_utc || race.date, race.time)) {
     sortKey = raceDt.getTime();
   }
 

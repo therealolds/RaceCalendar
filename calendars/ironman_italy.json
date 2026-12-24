@@ -1,16 +1,16 @@
 {
   "championship": "IRONMAN Italy Emilia-Romagna",
-  "year": 2026,
+  "year": 2027,
   "races": [
     {
       "idtrack": "Italy.Cervia.IRONMAN",
       "name": "IRONMAN Italy Emilia-Romagna",
-      "date": "2026-09-20",
-      "time": "07:30",
+      "date": "2027-09-18",
+      "time": "",
       "additionalInfo": {
         "sessions": [
-          { "name": "IRONMAN 70.3 Italy Emilia-Romagna", "date": "2026-09-19", "time": "" },
-          { "name": "IRONMAN Italy (full distance)", "date": "2026-09-20", "time": "07:30" }
+          { "name": "IRONMAN Italy (full distance)", "date": "2027-09-18", "time": "" },
+          { "name": "IRONMAN 70.3 Italy Emilia-Romagna", "date": "2027-09-19", "time": "" }
         ]
       }
     }

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="400" viewBox="0 0 440 400">
+<path fill="#94532f" d="M40 235h300v165h-300z"/>
+<path fill="#b06a45" d="M48 213h88v70h-88z"/>
+<path fill="#94532f" d="M105.2 213h30.8v70h-30.8z"/>
+<path fill="#d9cdb0" d="M45 210h94v7h-94z"/>
+<path fill="#8f9a9c" d="M48 211A44 46 0 0 1 136 211z"/>
+<path fill="#6f7a7e" d="M103 211Q105.2 178.8 92 165A44 46 0 0 1 136 211z"/>
+<path fill="none" stroke="#6f7a7e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M92 165L92 149"/>
+<circle cx="92" cy="147" r="3.5" fill="#d9a441"/>
+<path fill="#b06a45" d="M244 148h112v70h-112z"/>
+<path fill="#94532f" d="M316.8 148h39.2v70h-39.2z"/>
+<path fill="#d9cdb0" d="M241 145h118v7h-118z"/>
+<path fill="#8f9a9c" d="M244 146A56 62 0 0 1 356 146z"/>
+<path fill="#6f7a7e" d="M314 146Q316.8 102.6 300 84A56 62 0 0 1 356 146z"/>
+<path fill="none" stroke="#6f7a7e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M300 84L300 68"/>
+<circle cx="300" cy="66" r="3.5" fill="#d9a441"/>
+<path fill="#b06a45" d="M174 188h80v70h-80z"/>
+<path fill="#94532f" d="M226 188h28v70h-28z"/>
+<path fill="#d9cdb0" d="M171 185h86v7h-86z"/>
+<path fill="#8f9a9c" d="M174 186A40 42 0 0 1 254 186z"/>
+<path fill="#6f7a7e" d="M224 186Q226 156.6 214 144A40 42 0 0 1 254 186z"/>
+<path fill="none" stroke="#6f7a7e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M214 144L214 128"/>
+<circle cx="214" cy="126" r="3.5" fill="#d9a441"/>
+<path fill="#b06a45" d="M150 150h44v90h-44z"/>
+<path fill="#94532f" d="M176 150h18v90h-18z"/>
+<path fill="#42341f" d="M153.3 196V174A4 4 0 0 1 161.3 174V196zM168 196V174A4 4 0 0 1 176 174V196zM182.7 196V174A4 4 0 0 1 190.7 174V196z"/>
+<path fill="#8f9a9c" d="M145 150L172 58L199 150z"/>
+<path fill="#6f7a7e" d="M176.3 150L172 58L199 150z"/>
+<path fill="none" stroke="#6f7a7e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M172 60L172 36"/>
+<circle cx="172" cy="34" r="4.5" fill="#d9a441"/>
+<path fill="#c98a60" d="M49 150h18v130h-18z"/>
+<path fill="#b06a45" d="M60 150h7v130h-7z"/>
+<path fill="#42341f" d="M54 184V166A4 4 0 0 1 62 166V184z"/>
+<path fill="#d9cdb0" d="M47 148h22v4h-22z"/>
+<path fill="#94532f" d="M48 148L58 102L68 148z"/>
+<path fill="#c98a60" d="M363 118h18v130h-18z"/>
+<path fill="#b06a45" d="M374 118h7v130h-7z"/>
+<path fill="#42341f" d="M368 152V134A4 4 0 0 1 376 134V152z"/>
+<path fill="#d9cdb0" d="M361 116h22v4h-22z"/>
+<path fill="#94532f" d="M362 116L372 70L382 116z"/>
+<path fill="#c98a60" d="M190 400L190 262L312 178L434 262L434 400z"/>
+<path fill="#d9cdb0" d="M184 264L312 174L440 264V272L312 184L184 272z"/>
+<path fill="#d9cdb0" d="M190 286h244v30h-244z"/>
+<path fill="#42341f" d="M195 314V295A5 5 0 0 1 205 295V314zM211 314V295A5 5 0 0 1 221 295V314zM227 314V295A5 5 0 0 1 237 295V314zM243 314V295A5 5 0 0 1 253 295V314zM259 314V295A5 5 0 0 1 269 295V314zM275 314V295A5 5 0 0 1 285 295V314zM291 314V295A5 5 0 0 1 301 295V314zM307 314V295A5 5 0 0 1 317 295V314zM323 314V295A5 5 0 0 1 333 295V314zM339 314V295A5 5 0 0 1 349 295V314zM355 314V295A5 5 0 0 1 365 295V314zM371 314V295A5 5 0 0 1 381 295V314zM387 314V295A5 5 0 0 1 397 295V314zM403 314V295A5 5 0 0 1 413 295V314zM419 314V295A5 5 0 0 1 429 295V314z"/>
+<circle cx="312" cy="240" r="19" fill="#d9cdb0"/>
+<circle cx="312" cy="240" r="14" fill="#42341f"/>
+<path fill="none" stroke="#d9cdb0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M312 226L312 254"/>
+<path fill="none" stroke="#d9cdb0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M298 240L326 240"/>
+<path fill="#7a4026" d="M203 400V347A19 19 0 0 1 241 347V400z"/>
+<path fill="#7a4026" d="M254 400V346A18 18 0 0 1 290 346V400z"/>
+<path fill="#7a4026" d="M334 400V346A18 18 0 0 1 370 346V400z"/>
+<path fill="#7a4026" d="M383 400V347A19 19 0 0 1 421 347V400z"/>
+<path fill="#d9cdb0" d="M295 400V355A17 17 0 0 1 329 355V400z"/>
+<path fill="#42341f" d="M300 400V358A12 12 0 0 1 324 358V400z"/>
+<path fill="#42341f" d="M60 330V302A6 6 0 0 1 72 302V330zM94 330V302A6 6 0 0 1 106 302V330zM128 330V302A6 6 0 0 1 140 302V330zM160 330V302A6 6 0 0 1 172 302V330z"/>
+</svg>

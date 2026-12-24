@@ -1,0 +1,12 @@
+{
+  "id": "Turkey.Istanbul_Park.F1",
+  "name": "Istanbul Park",
+  "length_km": 5.338,
+  "turns": 14,
+  "lap_record": "1:24.770 (Montoya, 2005)",
+  "location": {
+    "city": "Istanbul",
+    "country": "Türkiye",
+    "timezone": "Europe/Istanbul"
+  }
+}

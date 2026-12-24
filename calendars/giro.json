@@ -7,7 +7,34 @@
       "name": "Giro d'Italia",
       "startDate": "2027-05-08",
       "date": "2027-05-30",
-      "time": ""
+      "time": "",
+      "additionalInfo": {
+        "sessions": [
+          { "name": "Stage 1: Trieste > Trieste", "date": "2027-05-08", "time": "" },
+          { "name": "Stage 2: Ljubljana > Koper", "date": "2027-05-09", "time": "" },
+          { "name": "Stage 3: Cervignano del Friuli > Possagno", "date": "2027-05-10", "time": "" },
+          { "name": "Stage 4: Argenta > Misano Adriatico", "date": "2027-05-11", "time": "" },
+          { "name": "Stage 5: Filottrano > Sarnano-Sassotetto", "date": "2027-05-12", "time": "" },
+          { "name": "Stage 6: Alba Adriatica > Lanciano", "date": "2027-05-13", "time": "" },
+          { "name": "Stage 7: Sulmona > Campo di Giove (ITT)", "date": "2027-05-14", "time": "" },
+          { "name": "Stage 8: Trasacco > Napoli", "date": "2027-05-15", "time": "" },
+          { "name": "Stage 9: Itri > Subiaco-Monte Livata", "date": "2027-05-16", "time": "" },
+          { "name": "Rest day", "date": "2027-05-17", "time": "" },
+          { "name": "Stage 10: Palombara Sabina > Norcia", "date": "2027-05-18", "time": "" },
+          { "name": "Stage 11: Gualdo Tadino > Scarperia (Mugello)", "date": "2027-05-19", "time": "" },
+          { "name": "Stage 12: Montecatini Terme > Zeri (Passo due Santi)", "date": "2027-05-20", "time": "" },
+          { "name": "Stage 13: Borgo Val di Taro > Reggio Emilia", "date": "2027-05-21", "time": "" },
+          { "name": "Stage 14: Cantù > Piani di Bobbio/Valtorta", "date": "2027-05-22", "time": "" },
+          { "name": "Stage 15: Monza > Milano (ITT)", "date": "2027-05-23", "time": "" },
+          { "name": "Rest day", "date": "2027-05-24", "time": "" },
+          { "name": "Stage 16: Sondrio > Aprica", "date": "2027-05-25", "time": "" },
+          { "name": "Stage 17: Chiari > Vo'", "date": "2027-05-26", "time": "" },
+          { "name": "Stage 18: Rovereto > Madonna di Campiglio", "date": "2027-05-27", "time": "" },
+          { "name": "Stage 19: Rovereto > Sacile", "date": "2027-05-28", "time": "" },
+          { "name": "Stage 20: Pordenone > Monte Zoncolan", "date": "2027-05-29", "time": "" },
+          { "name": "Stage 21: Roma > Roma", "date": "2027-05-30", "time": "" }
+        ]
+      }
     }
   ]
 }

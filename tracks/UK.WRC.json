@@ -1,0 +1,9 @@
+{
+  "id": "UK.WRC",
+  "name": "Rally Scotland",
+  "location": {
+    "city": "Aberdeen",
+    "country": "UK",
+    "timezone": "Europe/London"
+  }
+}

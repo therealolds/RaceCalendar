@@ -1,12 +1,20 @@
 /* Mille Miglia: endless open-road driver, seen from behind the wheel.
    Pseudo-3D "OutRun style" rendering: the road model is a flat list of
    centreline samples; every screen scanline below the horizon is
-   projected to a forward distance and drawn as a 1px strip, so curves
+   projected to a forward distance and drawn as a thin strip, so curves
    ahead bend away naturally. Simulation stays in flat world space. */
 
 import { initShell } from './ui.js';
+import { drawCar, TRAFFIC, PLAYER } from './millemiglia-cars.js';
+import { hex, mixC, css, drawHills, drawClouds } from './millemiglia-horizon.js';
 
 const BEST_KEY = 'rc-mille-best';
+const SOUND_KEY = 'rc-mille-sound';
+
+// storage can be blocked by the browser: play on, just without records
+const load = key => { try { return localStorage.getItem(key); } catch { return null; } };
+const save = (key, val) => { try { localStorage.setItem(key, val); } catch { /* same */ } };
+const loadBest = () => Number(load(BEST_KEY)) || 0;
 
 const ROW = 4;            // road sample spacing, world px
 const M_PER_PX = 0.17;    // world scale for the km / km-h readouts
@@ -19,9 +27,47 @@ const LS = 2.2;           // lateral screen scale at the bumper
 const CAR_AHEAD = 30;     // the car sits this far ahead of the camera
 const KERB_W = 9;         // kerb width, world px
 const CAR_HALF = 18;      // half the car's track width, world px (~40 screen px / LS)
+const CAR_UP = 58;        // the car is drawn this far above the bottom edge, screen px
+const Z_GONE = -90;       // anything further behind than this has left the screen
+const FOLLOW_GAP = 90;    // traffic closer than this tucks in behind, world px
+const RESTART_MS = 600;   // taps right after a crash are still steering, not "again"
 
-// period liveries for the traffic
-const TRAFFIC_COLORS = ['#2f5a9e', '#2e6b47', '#d9a441', '#b9b4a6', '#e8e2cf'];
+// --- The route ------------------------------------------------------------------
+// The 1955 course, Brescia to Rome and back: towns with their distance from
+// the start in real km (the time controls are documented, the towns between
+// them approximate). The road itself is random; one km of game counts for a
+// hundred of these, so a full lap is 16 km. After Brescia it starts again.
+// Every town shows a landmark by the road: landmarks/<art>.svg.
+const ROUTE = [
+  { name: 'Verona', km: 67, art: 'verona', place: 'Arena' },
+  { name: 'Padova', km: 148, art: 'padova', place: 'Basilica del Santo' },
+  { name: 'Ferrara', km: 225, art: 'ferrara', place: 'Castello Estense' },
+  { name: 'Ravenna', km: 303, art: 'ravenna', place: 'Mausoleo di Teodorico' },
+  { name: 'Rimini', km: 380, art: 'rimini', place: 'Palazzo dell’Arengo' },
+  { name: 'Ancona', km: 480, art: 'ancona', place: 'Arco di Traiano' },
+  { name: 'Pescara', km: 635, art: 'pescara', place: 'Trabocco' },
+  { name: 'L’Aquila', km: 740, art: 'laquila', place: 'Santa Maria di Collemaggio' },
+  { name: 'Roma', km: 875, art: 'roma', place: 'Colosseo' },
+  { name: 'Siena', km: 1101, art: 'siena', place: 'Torre del Mangia' },
+  { name: 'Firenze', km: 1171, art: 'firenze', place: 'Santa Maria del Fiore' },
+  { name: 'Bologna', km: 1278, art: 'bologna', place: 'Le Due Torri' },
+  { name: 'Modena', km: 1317, art: 'modena', place: 'Ghirlandina' },
+  { name: 'Cremona', km: 1463, art: 'cremona', place: 'Torrazzo' },
+  { name: 'Mantova', km: 1529, art: 'mantova', place: 'Sant’Andrea' },
+  { name: 'Brescia', km: 1597, art: 'brescia', place: 'Castello' }
+];
+const LAP_KM = ROUTE[ROUTE.length - 1].km;
+
+// the n-th town on the way, counting on through the laps
+const stopAt = n => ROUTE[n % ROUTE.length];
+const townAt = n => stopAt(n).name;
+const lapOf = n => Math.floor(n / ROUTE.length) + 1;
+const townDist = n => ((lapOf(n) - 1) * LAP_KM + ROUTE[n % ROUTE.length].km) * 10;  // game metres
+function townsPassed(metres) {
+  let n = 0;
+  while (townDist(n) <= metres) n++;
+  return n;
+}
 
 // roadside dressing: spectators' clothes and farmhouse walls
 const CROWD_COLORS = ['#7a4a3a', '#44548a', '#8a8060', '#57683f', '#a8683a', '#6f4a66'];
@@ -32,33 +78,33 @@ const HOUSE_WALLS = ['#d8c49a', '#c9a87a', '#e0d3ae', '#b98d6b'];
 // again at 8. Each look holds for its 2 km band and blends into the next
 // over the last 600 m, so the shift lands right on the kilometre marks.
 
-const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-const mixC = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-const css = (c, k = 1) => `rgb(${(c[0] * k) | 0},${(c[1] * k) | 0},${(c[2] * k) | 0})`;
-const cssA = (c, k, a) => `rgba(${(c[0] * k) | 0},${(c[1] * k) | 0},${(c[2] * k) | 0},${a})`;
-
+// light is what the time of day does to the colours of the land
 const SKY_KEYS = [
   { // midday: blue sky, full visibility
     skyTop: hex('#4a80c4'), skyBot: hex('#a9c9e0'), haze: hex('#9fb8c8'),
-    grassA: hex('#3f6b33'), grassB: hex('#375f2c'), tarmac: hex('#6f6a5c'),
+    light: [1, 1, 1], tarmac: hex('#6f6a5c'),
+    cloud: hex('#ffffff'), cloudLow: hex('#cfdde8'), cloudA: 0.92,
     kerbA: hex('#c62f1e'), kerbB: hex('#e8e2cf'),
     stars: 0, night: 0, view: Z_MAX
   },
   { // sunset: red tones, the light going
     skyTop: hex('#54284a'), skyBot: hex('#e06a34'), haze: hex('#c25c2c'),
-    grassA: hex('#4a4522'), grassB: hex('#403a1c'), tarmac: hex('#57503f'),
+    light: [1.02, 0.68, 0.66], tarmac: hex('#57503f'),
+    cloud: hex('#f6a878'), cloudLow: hex('#9c4f58'), cloudA: 0.85,
     kerbA: hex('#b03a20'), kerbB: hex('#d8b98c'),
     stars: 0.12, night: 0, view: 2500
   },
   { // night: black, moon and stars, headlights only
     skyTop: hex('#0c0b07'), skyBot: hex('#262010'), haze: hex('#12100a'),
-    grassA: hex('#1b190c'), grassB: hex('#151708'), tarmac: hex('#453f32'),
+    light: [0.42, 0.32, 0.26], tarmac: hex('#453f32'),
+    cloud: hex('#2c2920'), cloudLow: hex('#1c1a13'), cloudA: 0.7,
     kerbA: hex('#c62f1e'), kerbB: hex('#e8e2cf'),
     stars: 1, night: 1, view: 780
   },
   { // dawn: the sun creeping back up
     skyTop: hex('#2f3554'), skyBot: hex('#d4885c'), haze: hex('#b87a5a'),
-    grassA: hex('#324a28'), grassB: hex('#2b4022'), tarmac: hex('#5d5648'),
+    light: [0.84, 0.7, 0.76], tarmac: hex('#5d5648'),
+    cloud: hex('#efbfa6'), cloudLow: hex('#8d6f82'), cloudA: 0.85,
     kerbA: hex('#b84a30'), kerbB: hex('#e3c8a8'),
     stars: 0.18, night: 0, view: 2500
   }
@@ -86,6 +132,73 @@ function sunPos(km) {
   return { el: Math.cos(a), az: Math.sin(a) };  // az: -1 at dawn, +1 at sunset
 }
 
+// --- The land ---------------------------------------------------------------------
+// It changes with the real route: the Po plain, the Adriatic on the left down
+// to Pescara, the Abruzzo mountains, Lazio and Tuscany, the woods of the Futa
+// pass, Emilia. On both sides runs a patchwork of fields; `to` is where each
+// stretch ends, in km from Brescia, and repeated entries are more frequent.
+const LANDS = [
+  { to: 335, verge: '#42703a', fields: ['pasture', 'pasture', 'wheat', 'wheat', 'earth', 'vines'], trees: ['poplar', 'poplar', 'oak'] },
+  { to: 650, verge: '#61803f', fields: ['pasture', 'wheat', 'vines', 'grove'], trees: ['pine', 'pine', 'olive', 'cypress'], sea: true },
+  { to: 800, verge: '#5f6f3c', fields: ['scrub', 'scrub', 'pasture', 'earth'], trees: ['oak', 'fir', 'olive'] },
+  { to: 1185, verge: '#74803f', fields: ['gold', 'gold', 'wheat', 'vines', 'poppies', 'grove'], trees: ['cypress', 'cypress', 'cypress', 'pine', 'olive'] },
+  { to: 1270, verge: '#365c31', fields: ['wood', 'wood', 'wood', 'pasture'], trees: ['fir', 'fir', 'oak'], dense: true },
+  { to: LAP_KM, verge: '#42703a', fields: ['pasture', 'wheat', 'earth', 'vines', 'vines'], trees: ['poplar', 'poplar', 'oak'] }
+].map(l => ({ ...l, verge: hex(l.verge) }));
+
+// rows: crops planted in lines that run along the road; furrows: across it
+const FIELDS = {
+  pasture: { c: hex('#4d7c3c') },
+  wheat: { c: hex('#84994a') },
+  gold: { c: hex('#b59c4e') },
+  earth: { c: hex('#80603f'), furrows: true },
+  vines: { c: hex('#8a7d4c'), rows: hex('#35622f') },
+  poppies: { c: hex('#7f9446'), rows: hex('#b8452e') },
+  grove: { c: hex('#8d8a55'), rows: hex('#76855c') },
+  scrub: { c: hex('#7c7a4c') },
+  wood: { c: hex('#28472b') },
+  sea: { c: hex('#3f86a3') }
+};
+const SAND = hex('#d9c48f'), FOAM = hex('#f0f0e4');
+
+// race km at a world position
+const raceKm = w => Math.max(0, (w - CAR_AHEAD - carZ) * M_PER_PX / 10) % LAP_KM;
+const landAt = w => { const km = raceKm(w); return LANDS.find(l => km < l.to); };
+// Rimini and Ancona keep some land on the sea side, for their landmarks
+const seaAt = w => landAt(w).sea && ![380, 480].some(km => Math.abs(raceKm(w) - km) < 9);
+
+const pick = list => list[Math.floor(Math.random() * list.length)];
+
+// repeatable randomness, for what is not worth storing: grain and tufts
+const GRAIN = Float32Array.from({ length: 1024 }, () => Math.random());
+const grain = i => GRAIN[i & 1023];
+function ripple(x) {                         // the same, smoothed along x
+  const i = Math.floor(x), t = x - i;
+  return grain(i) + (grain(i + 1) - grain(i)) * t * t * (3 - 2 * t);
+}
+// how far from the kerb the water starts
+const shoreAt = w => 58 + 40 * ripple(w / 420);
+
+let fields = [[], []];    // left and right: { w0, w1, f, edge, sea }
+
+function ensureFields() {
+  for (const side of [0, 1]) {
+    const list = fields[side];
+    let w = list.length ? list[list.length - 1].w1 : s - 200;
+    while (w < s + Z_MAX + 200) {
+      const sea = side === 0 && seaAt(w);
+      const len = sea ? 120 : 260 + Math.random() * 620;
+      list.push({
+        w0: w, w1: w + len, sea,
+        f: FIELDS[sea ? 'sea' : pick(landAt(w).fields)],
+        edge: 22 + Math.random() * 34        // where the verge ends, world px
+      });
+      w += len;
+    }
+    while (list[0].w1 < s - 100) list.shift();
+  }
+}
+
 // how far the headlights carry at night, world px
 const headlightAt = z => clamp((560 - z) / 440, 0, 1);
 
@@ -100,15 +213,24 @@ const odoEl = document.getElementById('odo');
 const dashEl = document.querySelector('.dash');
 const brakeGaugeEl = document.getElementById('brake-gauge');
 const brakeFillEl = document.getElementById('brake-fill');
+const nextTownEl = document.getElementById('next-town');
+const toastEl = document.getElementById('toast');
+const pauseBtn = document.getElementById('btn-pause');
+const soundBtn = document.getElementById('btn-sound');
 let needleEl = null;
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
-let W = 0, H = 0;
-let phase = 'ready';      // ready | run | crash
+let W = 0, H = 0, DPR = 0;
+let worldW = 0;           // width of the corridor the road wanders in, fixed for a run
+let carZ = 0;             // forward distance of the scanline our car is drawn on
+let phase = 'ready';      // ready | run | pause | crash
 let steerL = false, steerR = false;
 let brakePedal = false;   // holding the dashboard — a mouse can't press both buttons
 let raf = 0, lastT = 0;
+let warm = 1;             // time runs slow for a moment after a pause, then at 1
+let crashAt = 0;          // when the last crash happened, ms
+let bestBefore = 0;       // the record this run has to beat
 let stars = [];
 
 // run state
@@ -122,7 +244,13 @@ let roadHalf = 80;
 let traffic = [];         // { w: world position px, lane: -1|0|1, v: px/s, color }
 let spills = [];          // { w, lane } — static oil patches on the tarmac
 let scenery = [];         // trees, houses, crowds along the verges
+let gates = [];           // { w, name } — a banner over the road at every town
+let towns = 0;            // towns passed so far
+let gatesUp = 0;          // banners put up so far
+let sights = [];          // { w, art, side } — the towns' landmarks
 let slipT = 0;            // seconds of slide left after hitting oil
+let slideDir = 0;         // which way the slide is going: -1 left, 1 right
+let slideRoadV = 0;       // sideways speed of the road under the slide, px/s
 let brakeHeat = 0;        // drum temperature, 0..1
 let brakeFade = false;    // overheated: no brakes until the drums cool
 let nextSpawnS = 0;
@@ -130,7 +258,26 @@ let nextSceneryS = 0;
 
 const OIL_SHARE = 0.15;   // this share of hazard spawns is oil instead of a car
 
+// the landmarks, drawn once to a bitmap: scaling an SVG at every frame is slow
+const SIGHT_FAR = 2000;   // they come into view this far away, world px
+const art = {};
+for (const { art: id } of ROUTE) {
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth;
+    c.height = img.naturalHeight;
+    c.getContext('2d').drawImage(img, 0, 0);
+    art[id] = c;
+  };
+  img.src = `landmarks/${id}.svg`;
+}
+
 const horizonY = () => Math.round(H * HORIZON_F);
+
+// world position of our car — where it is seen, so that what you hit is
+// what you see
+const carW = () => s + CAR_AHEAD + carZ;
 
 // --- Road generation ---------------------------------------------------------
 
@@ -143,14 +290,22 @@ function pushRow() {
     curvRun = 250 + Math.random() * 850;
     targetCurv = Math.random() < 0.25 ? 0 : (Math.random() * 2 - 1) * 0.0016;
   }
-  curv += (targetCurv - curv) * 0.04;
+  // the road stays inside a corridor: when the bend needed to straighten up
+  // before the edge gets tight enough, take it, and carry on inwards after
+  const minC = roadHalf * 0.75, maxC = worldW - roadHalf * 0.75;
+  const out = Math.sign(genHeading);
+  const room = Math.max(out > 0 ? maxC - genCenter : genCenter - minC, 1);
+  const need = genHeading * genHeading / (2 * room);
+  if (need > 0.0006) {
+    targetCurv = -out * Math.abs(targetCurv);
+    curv += (-out * Math.min(need * 1.25, 0.006) - curv) * 0.12;
+  } else {
+    curv += (targetCurv - curv) * 0.04;
+  }
   // gentle pull toward the middle so the road never wanders too far
-  const pull = (W / 2 - genCenter) * 0.000004;
+  const pull = (worldW / 2 - genCenter) * 0.000004;
   genHeading = clamp(genHeading + (curv + pull) * ROW, -0.55, 0.55);
   genCenter += genHeading * ROW;
-  const minC = roadHalf * 0.75, maxC = W - roadHalf * 0.75;
-  if (genCenter < minC) { genCenter = minC; genHeading = Math.max(genHeading, 0); }
-  if (genCenter > maxC) { genCenter = maxC; genHeading = Math.min(genHeading, 0); }
   rows.push(genCenter);
 }
 
@@ -165,6 +320,12 @@ const centerAt = idx => rows[clamp(idx - baseIdx, 0, rows.length - 1)];
 
 // --- Simulation ---------------------------------------------------------------
 
+// sideways speed of the road under the car, px/s
+function roadVX() {
+  const i = Math.round(carW() / ROW);
+  return (centerAt(i + 5) - centerAt(i - 5)) / (10 * ROW) * speed;
+}
+
 // lateral world position of a lane-bound hazard (car or oil spill)
 function laneX(t) {
   return centerAt(Math.round(t.w / ROW)) + t.lane * 0.45 * roadHalf;
@@ -172,15 +333,21 @@ function laneX(t) {
 
 function spawnHazard() {
   const w = s + Z_MAX + 100;                 // just beyond the haze
-  const lane = [-1, 0, 1][Math.floor(Math.random() * 3)];
+  const free = [-1, 0, 1].filter(l =>
+    !traffic.some(t => t.lane === l && Math.abs(t.w - w) < FOLLOW_GAP));
+  if (!free.length) return;
+  const lane = free[Math.floor(Math.random() * free.length)];
   if (Math.random() < OIL_SHARE) {
     spills.push({ kind: 'oil', w, lane });
     return;
   }
+  const who = pick(TRAFFIC);
+  const [slow, fast] = who.pace, [first, last] = who.nums;
   traffic.push({
-    kind: 'car', w, lane,
-    v: speed * (0.5 + Math.random() * 0.2),  // slower — you do the passing
-    color: TRAFFIC_COLORS[Math.floor(Math.random() * TRAFFIC_COLORS.length)]
+    kind: 'car', w, lane, model: who.model,
+    v: speed * (slow + Math.random() * (fast - slow)),  // slower — you do the passing
+    color: pick(who.colors),
+    num: first + Math.floor(Math.random() * (last - first + 1))
   });
 }
 
@@ -190,31 +357,60 @@ function sceneryX(d) {
   return centerAt(Math.round(d.w / ROW)) + d.side * (roadHalf + d.off);
 }
 
+function makeCrowd(d) {
+  d.kind = 'crowd';
+  d.off = 24 + Math.random() * 18;           // packed right up to the kerb
+  d.figs = Array.from({ length: 6 + Math.floor(Math.random() * 4) }, (_, i) => ({
+    dx: i * 13 + Math.random() * 6 - 3,
+    h: 17 + Math.random() * 6,
+    color: CROWD_COLORS[Math.floor(Math.random() * CROWD_COLORS.length)],
+    flag: Math.random() < 0.3,
+    ph: Math.random() * Math.PI * 2
+  }));
+  return d;
+}
+
+// a town: its banner over the road and people on both sides of it
+function spawnTown(n) {
+  const w = townDist(n) / M_PER_PX + CAR_AHEAD + carZ;
+  gates.push({ kind: 'gate', w, name: townAt(n) });
+  sights.push({ kind: 'sight', w: w + 40, art: stopAt(n).art, side: 0 });
+  for (const side of [-1, 1]) {
+    for (const dw of [-170, -60, 50, 160]) scenery.push(makeCrowd({ w: w + dw, side }));
+  }
+}
+
+// Landmarks are big: each goes on the side the road bends away from, or it
+// would hide what is coming. Decided once the road beyond it exists.
+function placeSight(d) {
+  const i = Math.round(d.w / ROW);
+  d.side = d.art === 'pescara' ? -1          // a trabocco belongs in the sea
+    : centerAt(i + 175) > centerAt(i) ? -1 : 1;
+  d.off = 46 + (art[d.art] ? art[d.art].width : 400) / 2 / LS;
+  scenery = scenery.filter(o =>
+    o.kind === 'crowd' || o.side !== d.side || Math.abs(o.w - d.w) > 260);
+}
+
 function spawnSceneryAt(w) {
-  const r = Math.random();
+  const land = landAt(w), r = Math.random();
   const d = { w, side: Math.random() < 0.5 ? -1 : 1 };
-  if (r < 0.5) {
+  if (r < (land.dense ? 0.86 : 0.55)) {
     d.kind = 'tree';
-    d.round = Math.random() < 0.35;          // umbrella pine, else cypress
-    d.off = 30 + Math.random() * 80;
-    d.h = 0.8 + Math.random() * 0.5;
-  } else if (r < 0.77) {
-    d.kind = 'crowd';
-    d.off = 24 + Math.random() * 18;         // packed right up to the kerb
-    d.figs = Array.from({ length: 6 + Math.floor(Math.random() * 4) }, (_, i) => ({
-      dx: i * 13 + Math.random() * 6 - 3,
-      h: 17 + Math.random() * 6,
-      color: CROWD_COLORS[Math.floor(Math.random() * CROWD_COLORS.length)],
-      flag: Math.random() < 0.3,
-      ph: Math.random() * Math.PI * 2
-    }));
+    d.tree = pick(land.trees);
+    d.off = 30 + Math.random() * (land.dense ? 170 : 90);
+    d.h = (land.dense ? 1.1 : 0.8) + Math.random() * 0.5;
+  } else if (r < (land.dense ? 0.93 : 0.77)) {
+    makeCrowd(d);
   } else {
     d.kind = 'house';
     d.off = 80 + Math.random() * 90;
-    d.wall = HOUSE_WALLS[Math.floor(Math.random() * HOUSE_WALLS.length)];
+    // now and then a casa cantoniera, the red house of the state roads
+    d.anas = Math.random() < 0.2;
+    d.wall = d.anas ? '#b3503b' : pick(HOUSE_WALLS);
     d.tower = Math.random() < 0.18;          // the village campanile
     d.flip = Math.random() < 0.5;
   }
+  if (d.kind !== 'crowd' && seaAt(w)) d.side = 1;   // nothing grows on the beach
   scenery.push(d);
 }
 
@@ -243,17 +439,34 @@ function step(dt) {
   // at the same moments of a run even though the car accelerates slower
   skyDist += (200 + Math.min(runT * 3.5, 280)) * dt * M_PER_PX;
   ensureRows();
+  ensureFields();
 
-  // on oil there is no steering and almost no grip — the car just slides
-  const dir = slipT > 0 ? 0 : (steerR ? 1 : 0) - (steerL ? 1 : 0);
-  carVX += dir * 1050 * dt;
-  carVX *= Math.exp(-(slipT > 0 ? 0.4 : 3) * dt);
-  slipT = Math.max(0, slipT - dt);
+  const dir = (steerR ? 1 : 0) - (steerL ? 1 : 0);
+  if (slipT > 0) {
+    // on oil the car slides across the road, faster and faster: steering
+    // against the slide stops it, and that brings the grip back. Measured
+    // against the road, so a bend is no harder than a straight.
+    const roadV = roadVX();
+    carVX += roadV - slideRoadV + (slideDir * 130 + dir * 620) * dt;
+    slideRoadV = roadV;
+    if ((carVX - roadV) * slideDir <= 0) {
+      slipT = 0;
+      hint(0);
+      say('Caught it!');
+    }
+  } else {
+    carVX += dir * 1050 * dt;
+    carVX *= Math.exp(-3 * dt);
+  }
+  if (slipT > 0) {
+    slipT = Math.max(0, slipT - dt);
+    if (!slipT) hint(0);
+  }
   // no screen-edge clamp: the road may run past the screen's world extent
   // on narrow screens, and the off-road check below is the real boundary
   carX += carVX * dt;
 
-  const carIdx = Math.floor((s + CAR_AHEAD) / ROW);
+  const carIdx = Math.floor(carW() / ROW);
   // the kerb counts as road, the grass doesn't: you crash the moment the
   // outer wheel pokes past the kerb's outer edge
   if (Math.abs(carX - centerAt(carIdx)) + CAR_HALF > roadHalf + KERB_W) {
@@ -269,24 +482,50 @@ function step(dt) {
   }
   if (s >= nextSceneryS) {
     spawnSceneryAt(s + Z_MAX + 120);
-    nextSceneryS = s + 100 + Math.random() * 240;
+    nextSceneryS = s + (100 + Math.random() * 240) * (landAt(s + Z_MAX).dense ? 0.2 : 1);
   }
-  for (const t of traffic) t.w += t.v * dt;
-  traffic = traffic.filter(t => t.w > s - 60);
-  spills = spills.filter(o => o.w > s - 60);
-  scenery = scenery.filter(d => d.w > s - 80);
+  while (townDist(gatesUp) / M_PER_PX < s + Z_MAX) spawnTown(gatesUp++);
+  if (dist >= townDist(towns)) arrive(towns++);
+
+  // front to back: whoever catches a slower car in the same lane tucks in
+  // behind it instead of driving through
+  traffic.sort((a, b) => b.w - a.w);
+  const ahead = {};
   for (const t of traffic) {
-    if (Math.abs(t.w - (s + CAR_AHEAD)) < 32 && Math.abs(carX - laneX(t)) < 24) {
+    const a = ahead[t.lane];
+    if (a && a.w - t.w < FOLLOW_GAP) t.v = Math.min(t.v, a.v);
+    t.w += t.v * dt;
+    ahead[t.lane] = t;
+    if (!t.passed && t.w < carW()) {
+      t.passed = true;
+      passSound(Math.sign(laneX(t) - carX));
+    }
+  }
+  const onScreen = o => o.w > s + CAR_AHEAD + Z_GONE;
+  traffic = traffic.filter(onScreen);
+  spills = spills.filter(onScreen);
+  scenery = scenery.filter(onScreen);
+  gates = gates.filter(onScreen);
+  sights = sights.filter(onScreen);
+  for (const d of sights) if (!d.side && d.w < s + SIGHT_FAR) placeSight(d);
+  for (const t of traffic) {
+    if (Math.abs(t.w - carW()) < 32 && Math.abs(carX - laneX(t)) < 24) {
       crash('traffic');
       return;
     }
   }
   if (slipT <= 0) {
     for (const o of spills) {
-      if (Math.abs(o.w - (s + CAR_AHEAD)) < 18 && Math.abs(carX - laneX(o)) < 22) {
-        slipT = 1.4;
-        // shoved toward the nearer verge, so the slide carries you off
-        carVX = (carX >= centerAt(carIdx) ? 1 : -1) * 340;
+      if (!o.hit && Math.abs(o.w - carW()) < 18 && Math.abs(carX - laneX(o)) < 22) {
+        o.hit = true;
+        slipT = 1.6;
+        // off towards the far verge: the most room there is to catch it
+        slideDir = carX >= centerAt(carIdx) ? -1 : 1;
+        slideRoadV = roadVX();
+        carVX = slideRoadV + slideDir * 60;
+        hint(-slideDir);
+        say(slideDir > 0 ? '◀ Countersteer!' : 'Countersteer! ▶');
+        buzz(70);
         break;
       }
     }
@@ -295,32 +534,32 @@ function step(dt) {
 
 // --- Rendering ------------------------------------------------------------------
 
+// what hangs in the sky; its colours are painted with the ground
 function drawSky(hy, pal, sun) {
   const { el, az } = sun;
-  const g = ctx.createLinearGradient(0, 0, 0, hy);
-  g.addColorStop(0, css(pal.skyTop));
-  g.addColorStop(1, css(pal.skyBot));
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, W, hy);
+  ctx.save();                                // nothing up here shows below the horizon
+  ctx.beginPath();
+  ctx.rect(0, 0, W, hy);
+  ctx.clip();
 
   if (pal.stars > 0.02) {
     ctx.fillStyle = `rgba(232, 226, 207, ${(0.8 * pal.stars).toFixed(3)})`;
     for (const st of stars) ctx.fillRect(st.x, st.y, st.r, st.r);
   }
 
-  // the sun, arcing east to west across the sky; anything below the
-  // horizon line is painted over by the road
+  // the sun, arcing east to west across the sky
   if (el > -0.22) {
     const low = 1 - clamp(el, 0, 1);         // 1 when sitting on the horizon
     const x = W * (0.5 - 0.34 * az);         // rises right, sets left
     const y = hy * (1 - 0.78 * el);
     const r = 13 + 9 * low;
     const c = mixC(hex('#ffedb0'), hex('#e8531f'), low);
-    ctx.fillStyle = cssA(c, 1, 0.25);        // soft glow
+    ctx.fillStyle = css(c);
+    ctx.globalAlpha = 0.25;                  // soft glow
     ctx.beginPath();
     ctx.arc(x, y, r * 1.9, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = css(c);
+    ctx.globalAlpha = 1;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
@@ -337,31 +576,148 @@ function drawSky(hy, pal, sun) {
     ctx.beginPath();
     ctx.arc(W * 0.78 - 4, hy * 0.42 - 3, 3.5, 0, Math.PI * 2);
     ctx.fill();
-    ctx.globalAlpha = 1;
   }
+  ctx.restore();
 }
 
-// roadside tree: a slim cypress, or an umbrella pine when d.round
+// The hour's light on trees, houses, people and cars, a little gentler than on
+// the land; at night what we see of them is in our own headlights.
+let objLight = [1, 1, 1], litAt = '';
+const litColors = new Map();
+function setObjLight(pal) {
+  objLight = mixC(mixC(pal.light, PLAIN, 0.2), [1, 0.94, 0.84], pal.night).map(v => Math.round(v * 40) / 40);
+  if (String(objLight) !== litAt) {
+    litAt = String(objLight);
+    litColors.clear();
+  }
+}
+function lit(color) {
+  if (color[0] !== '#') return color;
+  if (!litColors.has(color)) litColors.set(color, css(hex(color).map((v, i) => Math.min(255, v * objLight[i]))));
+  return litColors.get(color);
+}
+
+// a landmark's bitmap under that light, redone only when the light moves
+const litArt = {};
+function artNow(id) {
+  if (litArt[id]?.at === litAt) return litArt[id].c;
+  const src = art[id], c = litArt[id]?.c || document.createElement('canvas');
+  c.width = src.width;                       // also clears it
+  c.height = src.height;
+  const g = c.getContext('2d');
+  g.drawImage(src, 0, 0);
+  g.globalCompositeOperation = 'multiply';
+  g.fillStyle = css(objLight.map(v => Math.min(255, v * 255)));
+  g.fillRect(0, 0, c.width, c.height);
+  g.globalCompositeOperation = 'destination-in';
+  g.drawImage(src, 0, 0);
+  litArt[id] = { c, at: litAt };
+  return c;
+}
+
+// Roadside trees, lit from the left. Each is [trunk height, blobs…]: a blob is
+// an ellipse x, y, rx, ry, painted once in shade and once, smaller, in light.
+const TREES = {
+  cypress: { dark: '#22391f', lit: '#345630', trunk: 6, blobs: [[0, -52, 10, 47]] },
+  poplar: { dark: '#48702f', lit: '#6b9443', trunk: 16, blobs: [[0, -66, 13, 54]] },
+  pine: { dark: '#2f4d25', lit: '#4b7136', trunk: 34, blobs: [[0, -42, 29, 10], [-6, -47, 20, 9], [9, -48, 17, 8]] },
+  oak: { dark: '#335627', lit: '#4f7a38', trunk: 16, blobs: [[-12, -30, 17, 15], [13, -31, 17, 14], [0, -44, 19, 16]] },
+  olive: { dark: '#66754f', lit: '#93a077', trunk: 12, blobs: [[-8, -21, 13, 11], [9, -22, 13, 11], [0, -29, 12, 9]] },
+  fir: { dark: '#1d3a26', lit: '#2f5636', trunk: 10 }
+};
+
 function drawTree(d, x, y, sc) {
+  const t = TREES[d.tree];
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(sc * d.h, sc * d.h);
-  if (d.round) {
-    ctx.fillStyle = '#5a4326';
-    ctx.fillRect(-2.5, -28, 5, 28);
-    ctx.fillStyle = '#3d5a2b';
-    ctx.beginPath();
-    ctx.ellipse(0, -36, 26, 13, 0, 0, Math.PI * 2);
-    ctx.fill();
-  } else {
-    ctx.fillStyle = '#5a4326';
-    ctx.fillRect(-2, -6, 4, 6);
-    ctx.fillStyle = '#2b452a';
-    ctx.beginPath();
-    ctx.ellipse(0, -52, 10, 46, 0, 0, Math.PI * 2);
-    ctx.fill();
+  ctx.fillStyle = lit('#5a4326');
+  ctx.fillRect(-2.5, -t.trunk, 5, t.trunk);
+  if (t.blobs) {
+    for (const [fill, dx, k] of [[t.dark, 0, 1], [t.lit, -0.22, 0.72]]) {
+      ctx.fillStyle = lit(fill);
+      ctx.beginPath();
+      for (const [bx, by, rx, ry] of t.blobs) {
+        ctx.moveTo(bx + rx * (dx + k), by);
+        ctx.ellipse(bx + rx * dx, by - ry * (1 - k) * 0.3, rx * k, ry * k, 0, 0, Math.PI * 2);
+      }
+      ctx.fill();
+    }
+  } else {                                   // a fir: three skirts
+    for (const [fill, right] of [[t.dark, 1], [t.lit, 0.1]]) {
+      ctx.fillStyle = lit(fill);
+      ctx.beginPath();
+      for (const [base, w, h] of [[-8, 22, 38], [-28, 17, 34], [-48, 12, 32]]) {
+        ctx.moveTo(-w, base);
+        ctx.lineTo(0, base - h);
+        ctx.lineTo(w * right, base);
+      }
+      ctx.fill();
+    }
   }
   ctx.restore();
+}
+
+// What grows on the verge, or stands on the beach, close enough to be seen:
+// placed by GRAIN, so nothing to store and it stays put as we go by.
+const TUFT_GAP = 34;
+function drawVerge(hy, pal) {
+  for (let i = Math.floor((s + CAR_AHEAD + 1000) / TUFT_GAP); i * TUFT_GAP > s + CAR_AHEAD - 40; i--) {
+    const r = grain(i * 7), side = grain(i * 13) < 0.5 ? -1 : 1;
+    const w = i * TUFT_GAP, z = w - s - CAR_AHEAD;
+    if (z > pal.view) continue;
+    const beach = side < 0 && seaAt(w);
+    const f = Z_NEAR / (z + Z_NEAR);
+    const off = roadHalf + KERB_W + (beach ? 20 + r * 24 : 5 + r * 26);
+    const x = W / 2 + (centerAt(Math.round(w / ROW)) + side * off - carX) * f * LS;
+    if (x < -40 || x > W + 40) continue;
+    ctx.save();
+    ctx.globalAlpha = pal.night > 0.02 ? 1 - pal.night * (1 - (0.1 + 0.9 * headlightAt(z))) : 1;
+    ctx.translate(x, hy + f * (H - hy));
+    ctx.scale(f, f);
+    const kind = grain(i * 29);
+    if (beach) {
+      if (kind < 0.35) {                     // a beach umbrella
+        ctx.fillStyle = lit('#e8e2cf');
+        ctx.fillRect(-1, -30, 2, 30);
+        ctx.fillStyle = lit(kind < 0.12 ? '#c62f1e' : kind < 0.24 ? '#2f6f9e' : '#d9a441');
+        ctx.beginPath();
+        ctx.arc(0, -26, 17, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = lit('#f3eedd');
+        ctx.beginPath();
+        ctx.moveTo(-6, -26);
+        ctx.quadraticCurveTo(-5, -38, 0, -43);
+        ctx.quadraticCurveTo(5, -38, 6, -26);
+        ctx.fill();
+      }
+    } else if (kind < 0.06) {                // milestone
+      ctx.fillStyle = lit('#e8e2cf');
+      ctx.fillRect(-6, -20, 12, 20);
+      ctx.fillStyle = lit('#c62f1e');
+      ctx.beginPath();
+      ctx.arc(0, -20, 6, Math.PI, 0);
+      ctx.fill();
+    } else {
+      ctx.strokeStyle = lit(kind < 0.5 ? '#5f8f42' : '#33582a');
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let b = -2; b <= 2; b++) {
+        ctx.moveTo(b * 2.5, 0);
+        ctx.lineTo(b * 5, -9 - 5 * grain(i + b));
+      }
+      ctx.stroke();
+      if (kind > 0.66) {                     // poppies or daisies in it
+        ctx.fillStyle = lit(kind > 0.8 ? '#d23c22' : '#f3eedd');
+        for (let b = -1; b <= 1; b++) {
+          ctx.beginPath();
+          ctx.arc(b * 8, -13 - 4 * grain(i * 3 + b), 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+    ctx.restore();
+  }
 }
 
 // rural farmhouse — ochre walls, terracotta roof, sometimes a campanile
@@ -370,11 +726,11 @@ function drawHouse(d, x, y, sc, nightAmt) {
   ctx.translate(x, y);
   ctx.scale(sc * (d.flip ? -1 : 1), sc);
   if (d.tower) {
-    ctx.fillStyle = d.wall;
+    ctx.fillStyle = lit(d.wall);
     ctx.fillRect(34, -110, 24, 58);
-    ctx.fillStyle = '#42341f';
+    ctx.fillStyle = lit('#42341f');
     ctx.fillRect(40, -104, 12, 15);          // open bell arch
-    ctx.fillStyle = '#9e4426';
+    ctx.fillStyle = lit('#9e4426');
     ctx.beginPath();
     ctx.moveTo(31, -110);
     ctx.lineTo(46, -124);
@@ -382,16 +738,22 @@ function drawHouse(d, x, y, sc, nightAmt) {
     ctx.closePath();
     ctx.fill();
   }
-  ctx.fillStyle = d.wall;
+  ctx.fillStyle = lit(d.wall);
   ctx.fillRect(-55, -52, 110, 52);
-  ctx.fillStyle = '#9e4426';
+  ctx.fillStyle = lit('#9e4426');
   ctx.beginPath();
   ctx.moveTo(-62, -52);
   ctx.lineTo(0, -84);
   ctx.lineTo(62, -52);
   ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = '#42341f';
+  if (d.anas) {                              // white band and corners
+    ctx.fillStyle = lit('#efe6cf');
+    ctx.fillRect(-55, -52, 110, 6);
+    ctx.fillRect(-55, -52, 5, 52);
+    ctx.fillRect(50, -52, 5, 52);
+  }
+  ctx.fillStyle = lit('#42341f');
   ctx.fillRect(-9, -24, 18, 24);             // door
   // windows: dark by day, lamplit after dusk (kept bright through the
   // night dimming — ctx.restore() puts the caller's alpha back)
@@ -413,27 +775,27 @@ function drawCrowd(d, x, y, sc) {
   ctx.translate(-w / 2, 0);
   for (const g of d.figs) {
     const bob = Math.sin(runT * 7 + g.ph) * 2.2;
-    ctx.fillStyle = g.color;
+    ctx.fillStyle = lit(g.color);
     ctx.fillRect(g.dx - 4.5, -g.h + bob, 9, g.h - 5);
-    ctx.fillStyle = '#dfb28a';
+    ctx.fillStyle = lit('#dfb28a');
     ctx.beginPath();
     ctx.arc(g.dx, -g.h - 4 + bob, 4.4, 0, Math.PI * 2);
     ctx.fill();
     if (g.flag) {
-      ctx.fillStyle = '#8a7a5a';
+      ctx.fillStyle = lit('#8a7a5a');
       ctx.fillRect(g.dx + 5, -g.h - 16 + bob, 1.6, 13);
-      ctx.fillStyle = '#2e6b47';
+      ctx.fillStyle = lit('#2e6b47');
       ctx.fillRect(g.dx + 6.6, -g.h - 16 + bob, 3.4, 6.5);
-      ctx.fillStyle = '#e8e2cf';
+      ctx.fillStyle = lit('#e8e2cf');
       ctx.fillRect(g.dx + 10, -g.h - 16 + bob, 3.4, 6.5);
-      ctx.fillStyle = '#c62f1e';
+      ctx.fillStyle = lit('#c62f1e');
       ctx.fillRect(g.dx + 13.4, -g.h - 16 + bob, 3.4, 6.5);
     }
   }
   // the barrier rail in front of them
-  ctx.fillStyle = '#b9b4a6';
+  ctx.fillStyle = lit('#b9b4a6');
   ctx.fillRect(-6, -9, w + 12, 3);
-  ctx.fillStyle = '#8a8274';
+  ctx.fillStyle = lit('#8a8274');
   ctx.fillRect(-6, -6, 3, 6);
   ctx.fillRect(w + 3, -6, 3, 6);
   ctx.restore();
@@ -462,49 +824,151 @@ function drawSpill(x, y, sc) {
   ctx.restore();
 }
 
-// rear view of a 50s racer, base size = the player's car (sc = 1);
-// tail is how brightly the taillights burn (0 by day, 1 at night)
-function drawRearCar(x, y, sc, color, lean = 0, tail = 0) {
+// the banner a town hangs over the road, tricolore at both ends
+function drawGate(d, x, y, sc) {
+  const half = (roadHalf + KERB_W + 8) * LS;
   ctx.save();
   ctx.translate(x, y);
-  ctx.rotate(lean);
   ctx.scale(sc, sc);
-  // rear wheels
-  ctx.fillStyle = '#181510';
-  ctx.fillRect(-40, -8, 13, 26);
-  ctx.fillRect(27, -8, 13, 26);
-  // tail
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.moveTo(-30, 18);
-  ctx.lineTo(-32, -2);
-  ctx.quadraticCurveTo(-32, -12, -20, -14);
-  ctx.lineTo(20, -14);
-  ctx.quadraticCurveTo(32, -12, 32, -2);
-  ctx.lineTo(30, 18);
-  ctx.quadraticCurveTo(0, 23, -30, 18);
-  ctx.fill();
-  // tail roundel
-  ctx.fillStyle = color === '#e8e2cf' ? '#c62f1e' : '#e8e2cf';
-  ctx.beginPath();
-  ctx.arc(0, 3, 7, 0, Math.PI * 2);
-  ctx.fill();
-  // driver: gold helmet, dark visor strip
-  ctx.fillStyle = '#d9a441';
-  ctx.beginPath();
-  ctx.arc(0, -17, 6.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#14110b';
-  ctx.fillRect(-5, -19, 10, 2.5);
-  // taillights burn at full strength even when the body has faded
-  // into the dark (ctx.restore() puts the caller's alpha back)
-  if (tail > 0.02) {
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = `rgba(255, 84, 40, ${(0.9 * tail).toFixed(3)})`;
-    ctx.fillRect(-26, -6, 8, 5);
-    ctx.fillRect(18, -6, 8, 5);
-  }
+  ctx.fillStyle = lit('#5a4326');
+  ctx.fillRect(-half - 3, -140, 6, 140);
+  ctx.fillRect(half - 3, -140, 6, 140);
+  ctx.fillStyle = lit('#e8e2cf');
+  ctx.fillRect(-half, -140, half * 2, 40);
+  ctx.fillStyle = lit('#2e6b47');
+  ctx.fillRect(-half, -140, 26, 40);
+  ctx.fillStyle = lit('#c62f1e');
+  ctx.fillRect(half - 26, -140, 26, 40);
+  ctx.fillStyle = lit('#211d14');
+  ctx.font = '800 30px Fraunces, Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(d.name.toUpperCase(), 0, -119);
   ctx.restore();
+}
+
+// Sky and ground are painted pixel by pixel into a buffer: a scanline is a
+// couple of dozen flat spans, and filling memory is far cheaper than as many
+// fillRect calls. Everything else is drawn over it afterwards.
+let ground = null;        // { img, px, w, h } — the whole canvas, device pixels
+let rowAt = 0;            // where the current scanline starts in px
+let fog = 0, haze = [0, 0, 0], light = [1, 1, 1];
+const PLAIN = [1, 1, 1];
+
+function makeGround() {
+  const w = canvas.width, h = canvas.height;
+  const img = ctx.createImageData(w, h);
+  ground = { img, px: new Uint32Array(img.data.buffer), w, h };
+}
+
+// a colour at brightness m, under the light of the hour, fading into the haze
+function tone(c, m, by = light) {
+  const u = m * (1 - fog);
+  const r = Math.min(255, c[0] * by[0] * u + haze[0] * fog);
+  const g = Math.min(255, c[1] * by[1] * u + haze[1] * fog);
+  const b = Math.min(255, c[2] * by[2] * u + haze[2] * fog);
+  return (255 << 24 | b << 16 | g << 8 | r) >>> 0;   // little-endian RGBA
+}
+
+// fill the scanline between two screen positions, whichever comes first
+function span(x0, x1, color) {
+  const a = clamp(Math.round(Math.min(x0, x1) * DPR), 0, ground.w);
+  const b = clamp(Math.round(Math.max(x0, x1) * DPR), 0, ground.w);
+  if (b > a) ground.px.fill(color, rowAt + a, rowAt + b);
+}
+
+// One side of the land on one scanline: field, crop rows, the hedge where the
+// verge ends — or sand, foam and sea. from is the kerb's outer edge on
+// screen, dir points away from the road, k is how much light there is.
+function drawSide(p, from, dir, scale, worldS, k) {
+  const end = dir < 0 ? 0 : W;
+  const at = off => from + dir * off * scale;   // offset from the kerb, world px
+  if ((end - at(p.sea ? 11 : p.edge)) * dir <= 0) return;   // all off screen
+  const seed = dir < 0 ? 0 : 311;
+  const wave = ripple(worldS / 21 + seed) - 0.5;
+
+  if (p.sea) {
+    const shore = shoreAt(worldS);
+    span(at(11), at(shore), tone(SAND, k * (1 + wave * 0.08)));
+    span(at(shore), end, tone(p.f.c, k * (1 + wave * 0.16 + (ripple(worldS / 160) - 0.5) * 0.12)));
+    span(at(shore), at(shore + 5 + 5 * ripple(worldS / 30)), tone(FOAM, k));
+    return;
+  }
+  let m = 1 + (ripple(worldS / 140 + seed) - 0.5) * 0.16 + wave * 0.14;
+  // fine detail only where it can be seen
+  if (p.f.furrows) m += (Math.floor(worldS / 12) & 1 ? 0.09 : -0.09) * clamp(scale * 2 - 0.25, 0, 1);
+  const hedge = tone(p.f.c, k * 0.62);
+  if (worldS - p.w0 < 7) {
+    span(at(p.edge), end, hedge);
+    return;
+  }
+  span(at(p.edge), end, tone(p.f.c, k * m));
+  if (p.f.rows && scale > 0.16) {
+    const crop = tone(p.f.rows, k * (1 + wave * 0.3));
+    for (let o = p.edge + 14; o < p.edge + 420 && (end - at(o)) * dir > 0; o += 26) {
+      span(at(o), at(o + 11), crop);
+    }
+  }
+  span(at(p.edge), at(p.edge + 3), hedge);
+}
+
+// sky, then land and road scanline by scanline, far to near
+function drawGround(hy, pal) {
+  const { px, w, h, img } = ground;
+  const top = Math.round(hy * DPR);
+  const fMin = Z_NEAR / (pal.view + Z_NEAR);
+  const thick = DPR > 2 ? 2 : 1;             // very dense screens: every other line
+  let pl = fields[0].length - 1, pr = fields[1].length - 1;
+  haze = pal.haze;
+  light = pal.light;
+
+  fog = 0;
+  for (let row = 0; row < top; row++) {
+    px.fill(tone(mixC(pal.skyTop, pal.skyBot, row / top), 1, PLAIN), row * w, (row + 1) * w);
+  }
+  for (let row = top; row < h; row += thick) {
+    rowAt = row * w;
+    const f = ((row + thick / 2) / DPR - hy) / (H - hy);   // (0, 1]
+    if (f <= fMin) {
+      // the haze where the road melts into the distance — at night the
+      // shorter view distance makes this the wall of darkness ahead
+      fog = 1;
+      px.fill(tone(haze, 1), rowAt, rowAt + w * thick);
+      continue;
+    }
+    const z = Z_NEAR / f - Z_NEAR;           // forward distance
+    const worldS = s + CAR_AHEAD + z;
+    const i = Math.floor(worldS / ROW), c0 = centerAt(i);
+    const center = c0 + (centerAt(i + 1) - c0) * (worldS / ROW - i);
+    const scale = f * LS;
+    const xC = W / 2 + (center - carX) * scale;
+    const half = roadHalf * scale;
+    const kerbW = Math.max(1.5, KERB_W * scale);
+    fog = clamp((z / pal.view - 0.4) / 0.6, 0, 1) ** 2 * 0.8;
+
+    // at night only the headlight pool is lit; beyond it the road fades out
+    const k = pal.night > 0.02
+      ? 1 - pal.night * (1 - (0.12 + 0.88 * headlightAt(z)))
+      : 1;
+
+    // the verge, then the fields on either side of it
+    span(0, W, tone(landAt(worldS).verge, k * (0.9 + 0.2 * ripple(worldS / 47))));
+    while (pl > 0 && fields[0][pl].w0 > worldS) pl--;
+    while (pr > 0 && fields[1][pr].w0 > worldS) pr--;
+    drawSide(fields[0][pl], xC - half - kerbW, -1, scale, worldS, k);
+    drawSide(fields[1][pr], xC + half + kerbW, 1, scale, worldS, k);
+    // kerbs, alternating red / cream, and the tarmac between them
+    span(xC - half - kerbW, xC + half + kerbW,
+      tone((Math.floor(worldS / 45) & 1) ? pal.kerbA : pal.kerbB, k, PLAIN));
+    span(xC - half, xC + half, tone(pal.tarmac, k, PLAIN));
+    // centreline dashes
+    if (worldS % 70 < 35) {
+      const cw = Math.max(1.5, 5 * scale);
+      span(xC - cw / 2, xC + cw / 2, tone(mixC(pal.tarmac, pal.kerbB, 0.6), k, PLAIN));
+    }
+    if (thick > 1 && row + 1 < h) px.copyWithin(rowAt + w, rowAt, rowAt + w);
+  }
+  ctx.putImageData(img, 0, 0);
 }
 
 function drawFrame() {
@@ -512,76 +976,69 @@ function drawFrame() {
   const km = skyDist / 1000;
   const pal = palette(km);
   const nightAmt = pal.night;
+  setObjLight(pal);
+  drawGround(hy, pal);
   drawSky(hy, pal, sunPos(km));
+  // the view swings with the road: this is what makes a bend feel like one
+  const i = Math.floor(carW() / ROW), t = carW() / ROW - i;
+  const swing = n => centerAt(n + 40) - centerAt(n);
+  const heading = (swing(i) + (swing(i + 1) - swing(i)) * t) / (40 * ROW);
+  const scroll = heading * 170 + carX * 0.12 + dist * 0.02;
+  drawClouds(ctx, W, hy, pal, scroll, runT);
+  const foot = hy + Z_NEAR / (pal.view + Z_NEAR) * (H - hy) + 1;
+  drawHills(ctx, W, hy, foot, pal, raceKm(carW()), scroll);
+  drawVerge(hy, pal);
 
-  // haze band where the road melts into the distance — at night the
-  // shorter view distance makes this the wall of darkness ahead
-  ctx.fillStyle = css(pal.haze);
-  const fMin = Z_NEAR / (pal.view + Z_NEAR);
-  const yStart = hy + Math.ceil(fMin * (H - hy));
-  ctx.fillRect(0, hy, W, yStart - hy);
-
-  // road, scanline by scanline (near scanlines at the bottom)
-  for (let y = yStart; y <= H; y++) {
-    const f = (y - hy) / (H - hy);           // (0, 1]
-    const z = Z_NEAR / f - Z_NEAR;           // forward distance
-    const worldS = s + CAR_AHEAD + z;
-    const center = centerAt(Math.floor(worldS / ROW));
-    const scale = f * LS;
-    const xC = W / 2 + (center - carX) * scale;
-    const half = roadHalf * scale;
-
-    // at night only the headlight pool is lit; beyond it the road fades out
-    const k = nightAmt > 0.02
-      ? 1 - nightAmt * (1 - (0.12 + 0.88 * headlightAt(z)))
-      : 1;
-
-    // grass, in alternating bands for the sense of speed
-    ctx.fillStyle = css((Math.floor(worldS / 90) & 1) ? pal.grassA : pal.grassB, k);
-    ctx.fillRect(0, y, W, 1);
-    // tarmac
-    ctx.fillStyle = css(pal.tarmac, k);
-    ctx.fillRect(xC - half, y, half * 2, 1);
-    // kerbs, alternating red / cream
-    const kerbW = Math.max(1.5, KERB_W * scale);
-    ctx.fillStyle = css((Math.floor(worldS / 45) & 1) ? pal.kerbA : pal.kerbB, k);
-    ctx.fillRect(xC - half - kerbW, y, kerbW, 1);
-    ctx.fillRect(xC + half, y, kerbW, 1);
-    // centreline dashes
-    if (worldS % 70 < 35) {
-      ctx.fillStyle = cssA(pal.kerbB, k, 0.6);
-      const cw = Math.max(1.5, 5 * scale);
-      ctx.fillRect(xC - cw / 2, y, cw, 1);
-    }
-  }
-
-  // scenery, spills and traffic in one far-to-near painter's pass, so a
-  // near tree occludes a distant car; at night everything emerges from
-  // the dark together, taillights and lit windows first
-  const items = [...scenery, ...spills, ...traffic].sort((a, b) => b.w - a.w);
+  // scenery, traffic and our own car in one far-to-near painter's pass, so
+  // a near tree occludes a distant car and whoever we pass slides by in
+  // front of us; the oil lies flat, under everything. At night it all emerges
+  // from the dark together, taillights and lit windows first
+  const items = [
+    ...spills,
+    ...[...scenery, ...sights, ...gates, ...traffic, { kind: 'us', w: carW() }].sort((a, b) => b.w - a.w)
+  ];
   for (const it of items) {
+    if (it.kind === 'us') { drawOwnCar(nightAmt); continue; }
     const z = it.w - s - CAR_AHEAD;
-    if (z < 25 || z > pal.view) continue;
+    if (z < Z_GONE || z > (it.kind === 'sight' ? SIGHT_FAR : pal.view)) continue;
+    if (it.kind === 'sight' && !(it.side && art[it.art])) continue;
     const f = Z_NEAR / (z + Z_NEAR);
     const y = hy + f * (H - hy);
-    const wx = it.kind === 'car' || it.kind === 'oil' ? laneX(it) : sceneryX(it);
+    const wx = it.kind === 'car' || it.kind === 'oil' ? laneX(it)
+      : it.kind === 'gate' ? centerAt(Math.round(it.w / ROW))
+      : sceneryX(it);
     const x = W / 2 + (wx - carX) * f * LS;
     if (nightAmt > 0.02) {
       ctx.globalAlpha = 1 - nightAmt * (1 - (0.16 + 0.84 * headlightAt(z)));
     }
-    if (it.kind === 'car') drawRearCar(x, y, f, it.color, 0, nightAmt);
+    if (it.kind === 'car') drawCar(ctx, x, y, f, it, 0, nightAmt, lit);
     else if (it.kind === 'oil') drawSpill(x, y, f);
     else if (it.kind === 'tree') drawTree(it, x, y, f);
     else if (it.kind === 'house') drawHouse(it, x, y, f, nightAmt);
+    else if (it.kind === 'sight') {
+      // fading in from the haze; floodlit at night, so seen beyond the headlights
+      ctx.globalAlpha = clamp((SIGHT_FAR - z) / 300, 0, 1) *
+        (1 - nightAmt * (1 - clamp((1500 - z) / 500, 0, 1)));
+      const c = artNow(it.art);
+      ctx.drawImage(c, x - c.width * f / 2, y - c.height * f, c.width * f, c.height * f);
+    }
+    else if (it.kind === 'gate') {
+      // floodlit at night, fading in at the edge of the dark
+      ctx.globalAlpha = clamp((pal.view - z) / 250, 0, 1);
+      drawGate(it, x, y, f);
+    }
     else drawCrowd(it, x, y, f);
     ctx.globalAlpha = 1;
   }
+}
 
-  // our car: fishtailing wildly on oil, otherwise leaning into the steering
+// our car: tail out and fishtailing on oil, otherwise leaning into the steering
+function drawOwnCar(nightAmt) {
   const lean = slipT > 0
-    ? Math.sin(slipT * 18) * 0.35
+    ? slideDir * 0.22 + Math.sin(slipT * 18) * 0.12
     : clamp(carVX * 0.0004, -0.18, 0.18);
-  drawRearCar(W / 2, H - 58, 1, '#c62f1e', lean, nightAmt);
+  const braking = brakePedal || (steerL && steerR);
+  drawCar(ctx, W / 2, H - CAR_UP, 1, PLAYER, lean, braking ? 1 : nightAmt * 0.8, lit);
 }
 
 // --- Dashboard ------------------------------------------------------------------
@@ -631,6 +1088,172 @@ function updateDash() {
   odoEl.textContent = (dist / 1000).toFixed(1).padStart(6, '0');
   brakeFillEl.style.width = `${(brakeHeat * 100).toFixed(1)}%`;
   brakeGaugeEl.classList.toggle('is-fade', brakeFade);
+  nextTownEl.textContent = `${townAt(towns)} · ${((townDist(towns) - dist) / 1000).toFixed(1)} km`;
+  nextTownEl.hidden = phase === 'ready';
+  pauseBtn.hidden = phase !== 'run';
+}
+
+// --- Sound and vibration ---------------------------------------------------------
+// The engine is a real one, a loop cut from a recording of a 1939 BMW 328
+// Mille Miglia (credits in the page footer); the rest is synthesised. Off
+// until asked for; the choice is remembered. Browsers only let audio start
+// from a tap or a key.
+
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+const GEARS = [0, 85, 130, 168, 205, 245, 310];  // km/h at which each gear runs out
+let soundOn = load(SOUND_KEY) === '1';
+let audio = null;         // { ac, out, tone, engine, wind, skid, loop, motor }
+let gear = 1, shiftAt = -1;
+
+function wakeAudio() {
+  if (!soundOn || !AudioCtx) return;
+  if (!audio) {
+    const ac = new AudioCtx();
+    const out = ac.createDynamicsCompressor();
+    out.connect(ac.destination);
+    const silent = () => { const g = ac.createGain(); g.gain.value = 0; g.connect(out); return g; };
+    const filter = (type, freq, q, to) => {
+      const f = ac.createBiquadFilter();
+      f.type = type;
+      f.frequency.value = freq;
+      f.Q.value = q;
+      f.connect(to);
+      return f;
+    };
+    const engine = silent(), wind = silent(), skid = silent();
+    const tone = filter('lowpass', 3000, 0.5, engine);
+
+    // one stretch of noise feeds both the wind and the sliding tyres
+    const noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+    const data = noise.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    const hiss = ac.createBufferSource();
+    hiss.buffer = noise;
+    hiss.loop = true;
+    hiss.connect(filter('lowpass', 420, 0.3, wind));
+    hiss.connect(filter('bandpass', 1150, 5, skid));
+    hiss.start();
+
+    audio = { ac, out, tone, engine, wind, skid, noise, loop: null, motor: null };
+    fetch('sounds/engine.wav')
+      .then(res => res.arrayBuffer())
+      .then(raw => new Promise((ok, no) => ac.decodeAudioData(raw, ok, no)))
+      .then(buf => {
+        const src = ac.createBufferSource();
+        src.buffer = buf;
+        src.loop = true;
+        src.connect(tone);
+        src.start();
+        audio.loop = buf;
+        audio.motor = src;
+      })
+      .catch(() => { /* offline before it was ever cached: no engine, no harm */ });
+  }
+  if (audio.ac.state !== 'running') audio.ac.resume().catch(() => {});
+}
+
+// Revs climb through each gear and drop at the change up; the driver eases
+// off in the bends and gets back on the throttle on the way out.
+function engineSound() {
+  if (!audio || !soundOn) return;
+  const kmh = speed * M_PER_PX * 3.6;
+  const was = gear;
+  while (gear < GEARS.length - 1 && kmh > GEARS[gear]) gear++;
+  while (gear > 1 && kmh < GEARS[gear - 1] * 0.9) gear--;
+  if (gear !== was) shiftAt = runT;
+  const lo = GEARS[gear - 1] * 0.9;
+  const revs = clamp((kmh - lo) / (GEARS[gear] - lo), 0, 1);
+  const i = Math.round(carW() / ROW);
+  const bend = clamp(Math.abs(centerAt(i + 10) - 2 * centerAt(i) + centerAt(i - 10)) / 2.6, 0, 1);
+  const braking = brakePedal || (steerL && steerR);
+  const throttle = braking || runT - shiftAt < 0.14 ? 0.35 : 1 - 0.4 * bend;
+
+  const { ac, tone, engine, wind, skid, motor } = audio;
+  const t = ac.currentTime;
+  if (motor) {
+    const wobble = 1 + 0.008 * Math.sin(runT * 7.3) + 0.006 * Math.sin(runT * 17.9);
+    const spin = slipT > 0 ? 1.18 : 1;       // no grip: the wheels race
+    motor.playbackRate.setTargetAtTime(
+      (0.84 + 0.5 * revs) * (0.93 + 0.07 * throttle) * wobble * spin, t, 0.07);
+  }
+  tone.frequency.setTargetAtTime(700 + throttle * (1800 + 3500 * revs), t, 0.08);
+  engine.gain.setTargetAtTime(0.16 + 0.3 * throttle, t, 0.06);
+  wind.gain.setTargetAtTime(0.16 * (kmh / 300) ** 2, t, 0.2);
+  skid.gain.setTargetAtTime(slipT > 0 ? 0.5 : 0, t, 0.04);
+}
+
+function hushEngine() {
+  if (!audio) return;
+  for (const g of [audio.engine, audio.wind, audio.skid]) {
+    g.gain.setTargetAtTime(0, audio.ac.currentTime, 0.03);
+  }
+}
+
+// a car we overtake: its engine swells and falls away on that side
+function passSound(side) {
+  if (!audio || !soundOn || !audio.loop) return;
+  const { ac, out, loop } = audio, t = ac.currentTime, len = 0.7;
+  const src = ac.createBufferSource(), vol = ac.createGain();
+  src.buffer = loop;
+  src.playbackRate.setValueAtTime(1.12, t);
+  src.playbackRate.linearRampToValueAtTime(0.72, t + len);
+  vol.gain.setValueAtTime(0.001, t);
+  vol.gain.exponentialRampToValueAtTime(0.4, t + 0.14);
+  vol.gain.exponentialRampToValueAtTime(0.001, t + len);
+  src.connect(vol);
+  if (ac.createStereoPanner) {
+    const pan = ac.createStereoPanner();
+    pan.pan.value = side * 0.8;
+    vol.connect(pan).connect(out);
+  } else {
+    vol.connect(out);
+  }
+  src.start(t, Math.random() * 2);
+  src.stop(t + len);
+}
+
+function crashSound() {
+  if (!audio || !soundOn) return;
+  const { ac, out, noise } = audio, t = ac.currentTime, len = 0.7;
+  const src = ac.createBufferSource();
+  src.buffer = noise;
+  const low = ac.createBiquadFilter();
+  low.type = 'lowpass';
+  low.frequency.setValueAtTime(2400, t);
+  low.frequency.exponentialRampToValueAtTime(120, t + len);
+  const vol = ac.createGain();
+  vol.gain.setValueAtTime(0.4, t);
+  vol.gain.exponentialRampToValueAtTime(0.001, t + len);
+  src.connect(low).connect(vol).connect(out);
+  src.start(t);
+  src.stop(t + len);
+}
+
+// two bell notes when a town goes by
+function townSound() {
+  if (!audio || !soundOn) return;
+  const { ac, out } = audio;
+  [784, 1047].forEach((freq, i) => {
+    const t = ac.currentTime + i * 0.13;
+    const osc = ac.createOscillator(), vol = ac.createGain();
+    osc.type = 'triangle';
+    osc.frequency.value = freq;
+    vol.gain.setValueAtTime(0.14, t);
+    vol.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+    osc.connect(vol).connect(out);
+    osc.start(t);
+    osc.stop(t + 0.5);
+  });
+}
+
+// no-op where there is no motor or no support (iPhone, desktop)
+function buzz(pattern) {
+  if (navigator.vibrate) navigator.vibrate(pattern);
+}
+
+function syncSoundBtn() {
+  soundBtn.hidden = !AudioCtx;
+  soundBtn.setAttribute('aria-pressed', String(soundOn));
 }
 
 // --- Game flow ---------------------------------------------------------------
@@ -640,15 +1263,22 @@ function reset() {
   phase = 'ready';
   s = 0; runT = 0; dist = 0; skyDist = 0;
   speed = 200;
+  worldW = W;
+  roadHalf = clamp(W * 0.22, 64, 100);
   rows = []; baseIdx = 0;
-  genCenter = W / 2; genHeading = 0;
+  fields = [[], []];
+  genCenter = worldW / 2; genHeading = 0;
   curv = 0; targetCurv = 0; curvRun = 600;   // opening straight
-  carX = W / 2; carVX = 0;
+  carX = worldW / 2; carVX = 0;
   traffic = []; spills = []; slipT = 0;
+  gates = []; sights = []; towns = 0; gatesUp = 0;
+  gear = 1; shiftAt = -1;
+  hint(0);
   brakeHeat = 0; brakeFade = false;
   nextSpawnS = 1600;
   steerL = false; steerR = false; brakePedal = false;
   ensureRows();
+  ensureFields();
   // dress the opening stretch so the start line isn't an empty plain
   scenery = []; nextSceneryS = 0;
   for (let w = 400; w < Z_MAX + 100; w += 100 + Math.random() * 240) {
@@ -656,26 +1286,79 @@ function reset() {
   }
   drawFrame();
   updateDash();
-  const best = Number(localStorage.getItem(BEST_KEY)) || 0;
+  const best = loadBest();
+  const n = townsPassed(best);
   overlayTitle.textContent = 'Mille Miglia';
-  overlaySub.textContent =
-    (best ? `Personal best: ${(best / 1000).toFixed(1)} km · ` : '') + 'Tap to drive';
+  overlaySub.textContent = (best
+    ? `Personal best: ${(best / 1000).toFixed(1)} km${n ? `, past ${townAt(n - 1)}` : ''} · `
+    : '') + 'Tap to drive';
   overlay.hidden = false;
+}
+
+function saveBest() {
+  if (dist > loadBest()) save(BEST_KEY, String(Math.round(dist)));
+}
+
+// a word over the sky for a couple of seconds
+function say(text, small = '') {
+  toastEl.textContent = text;
+  if (small) {
+    const line = document.createElement('small');
+    line.textContent = small;
+    toastEl.append(line);
+  }
+  toastEl.classList.remove('is-on');
+  void toastEl.offsetWidth;                  // restart the animation
+  toastEl.classList.add('is-on');
+}
+
+// light up the button to press: -1 left, 1 right, 0 none
+function hint(dir) {
+  btnL.classList.toggle('is-hint', dir < 0);
+  btnR.classList.toggle('is-hint', dir > 0);
+}
+
+// a banner goes by overhead
+function arrive(n) {
+  const lapDone = (n + 1) % ROUTE.length === 0;
+  if (lapDone) say('🏁 Brescia!', '1000 Miglia complete');
+  else say(townAt(n), stopAt(n).place);
+  townSound();
+  buzz(lapDone ? [60, 60, 60, 60, 160] : 40);
 }
 
 function crash(reason) {
   phase = 'crash';
+  crashAt = performance.now();
   cancelAnimationFrame(raf);
-  const best = Number(localStorage.getItem(BEST_KEY)) || 0;
-  const newBest = dist > best;
-  if (newBest) localStorage.setItem(BEST_KEY, String(Math.round(dist)));
-  overlayTitle.textContent = reason === 'traffic'
-    ? '💥 Into a backmarker!'
-    : reason === 'oil'
-      ? '💥 Slipped on the oil!'
-      : '💥 Off the road!';
-  overlaySub.textContent = `${(dist / 1000).toFixed(1)} km` +
-    (newBest ? ' — ★ new personal best!' : '') + ' · Tap to drive again';
+  saveBest();
+  const what = reason === 'traffic' ? 'Into a backmarker'
+    : reason === 'oil' ? 'Slipped on the oil'
+    : 'Off the road';
+  const lap = lapOf(towns);
+  overlayTitle.textContent = `💥 ${what} after ${towns ? townAt(towns - 1) : 'Brescia'}!`;
+  overlaySub.textContent = `${(dist / 1000).toFixed(1)} km` + (lap > 1 ? `, lap ${lap}` : '') +
+    (dist > bestBefore ? ' — ★ new personal best!' : '') + ' · Tap to drive again';
+  toastEl.classList.remove('is-on');
+  hint(0);
+  hushEngine();
+  crashSound();
+  buzz([140, 50, 90]);
+  updateDash();
+  overlay.hidden = false;
+}
+
+// also what happens when the page loses focus: let go of every control, as
+// the key or finger may be lifted where we can't see it
+function pause() {
+  steerL = false; steerR = false; brakePedal = false;
+  if (phase !== 'run') return;
+  phase = 'pause';
+  cancelAnimationFrame(raf);
+  saveBest();                                // the player may not come back
+  hushEngine();
+  overlayTitle.textContent = 'Paused';
+  overlaySub.textContent = `${(dist / 1000).toFixed(1)} km · Tap to continue`;
   updateDash();
   overlay.hidden = false;
 }
@@ -686,37 +1369,65 @@ function frame(t) {
   // push skyDist below zero and palette() off the start of SKY_KEYS
   const dt = clamp((t - lastT) / 1000, 0, 0.05);
   lastT = t;
-  step(dt);
+  warm = Math.min(1, warm + dt / 1.2);
+  step(dt * warm * (slipT > 0 ? 0.7 : 1));   // a slide plays a little slower
   if (phase === 'run') {     // step() may have crashed us
     drawFrame();
     updateDash();
+    engineSound();
     raf = requestAnimationFrame(frame);
   }
 }
 
-function start() {
-  reset();
+function run() {
   phase = 'run';
   overlay.hidden = true;
+  wakeAudio();
   lastT = performance.now();
   raf = requestAnimationFrame(frame);
+}
+
+function start() {
+  reset();
+  bestBefore = loadBest();
+  warm = 1;
+  run();
+}
+
+// a tap anywhere on the controls: drive, drive again, or carry on
+function go() {
+  if (phase === 'pause') {
+    warm = 0.15;
+    run();
+  } else if (phase === 'ready' || performance.now() - crashAt > RESTART_MS) {
+    start();
+  }
 }
 
 function resize() {
   const rect = canvas.getBoundingClientRect();
   const dpr = window.devicePixelRatio || 1;
-  W = Math.round(rect.width);
-  H = Math.round(rect.height);
+  const w = Math.round(rect.width), h = Math.round(rect.height);
+  // phones also fire this when only the address bar slides away
+  if (!w || !h || (w === W && h === H && dpr === DPR)) return;
+  W = w; H = h; DPR = dpr;
   canvas.width = Math.round(W * dpr);
   canvas.height = Math.round(H * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  roadHalf = clamp(W * 0.22, 64, 100);
+  const hy = horizonY();
+  makeGround();
+  carZ = Z_NEAR * (H - hy) / (H - CAR_UP - hy) - Z_NEAR;
   stars = Array.from({ length: 36 }, () => ({
     x: Math.random() * W,
     y: Math.random() * horizonY() * 0.9,
     r: Math.random() < 0.2 ? 1.4 : 0.8
   }));
-  reset();
+  if (phase === 'ready') {
+    reset();
+  } else {                   // the run survives, waiting for a tap
+    pause();
+    drawFrame();
+  }
 }
 
 // --- Input --------------------------------------------------------------------
@@ -725,7 +1436,7 @@ function bindSteer(btn, set) {
   btn.addEventListener('pointerdown', e => {
     e.preventDefault();
     try { btn.setPointerCapture(e.pointerId); } catch { /* stale pointer */ }
-    if (phase !== 'run') start();
+    if (phase !== 'run') go();
     set(true);
   });
   ['pointerup', 'pointercancel'].forEach(ev =>
@@ -741,22 +1452,51 @@ bindSteer(dashEl, v => { brakePedal = v; });
 
 overlay.addEventListener('pointerdown', e => {
   e.preventDefault();
-  start();
+  go();
+});
+
+pauseBtn.addEventListener('click', pause);
+soundBtn.addEventListener('click', e => {
+  soundOn = !soundOn;
+  save(SOUND_KEY, soundOn ? '1' : '0');
+  syncSoundBtn();
+  if (soundOn) wakeAudio(); else hushEngine();
+  if (e.detail) soundBtn.blur();             // clicked, not tabbed to: free the space bar
 });
 
 window.addEventListener('keydown', e => {
+  const running = phase === 'run';
   if (e.key === 'ArrowLeft') { steerL = true; e.preventDefault(); }
   else if (e.key === 'ArrowRight') { steerR = true; e.preventDefault(); }
-  else if ((e.key === ' ' || e.key === 'Enter') && phase !== 'run') start();
+  else if (running && (e.key === ' ' || e.key === 'ArrowDown')) { brakePedal = true; e.preventDefault(); }
+  else if (running && e.key === 'ArrowUp') e.preventDefault();
+  else if (running && (e.key === 'p' || e.key === 'Escape')) pause();
+  else if (!running && (e.key === ' ' || e.key === 'Enter')) {
+    if (e.target.closest?.('a, .drive-tool')) return;   // leave links and buttons alone
+    e.preventDefault();
+    if (!e.repeat) go();                     // a brake still held down is not a restart
+  }
 });
 window.addEventListener('keyup', e => {
   if (e.key === 'ArrowLeft') steerL = false;
   if (e.key === 'ArrowRight') steerR = false;
+  if (e.key === ' ' || e.key === 'ArrowDown') {
+    brakePedal = false;
+    if (phase === 'run') e.preventDefault();
+  }
 });
 
-// orientation change / resize restarts the run cleanly
+window.addEventListener('blur', pause);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) return;
+  pause();
+  if (audio) audio.ac.suspend();             // run() wakes it up again
+});
 window.addEventListener('resize', resize);
+// on touch screens lifting the finger is what allows audio, not the first touch
+window.addEventListener('pointerup', () => { if (phase === 'run') wakeAudio(); });
 
 initShell('more');
 buildSpeedo();
+syncSoundBtn();
 resize();

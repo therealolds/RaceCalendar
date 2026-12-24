@@ -1,0 +1,9 @@
+{
+  "id": "Italy.Mugello.E4",
+  "name": "Mugello Circuit",
+  "location": {
+    "city": "Scarperia e San Piero",
+    "country": "Italy",
+    "timezone": "Europe/Rome"
+  }
+}
