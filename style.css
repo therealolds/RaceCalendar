@@ -1080,77 +1080,25 @@ details.past-fold:not([open]) { border-bottom: none; }
 
 /* ------------------------------------------------------------
    10b. Lights Out game
-   The stage is deliberately night-dark in both themes — race
-   start under floodlights. Everything else follows the tokens.
+   The grid from the cockpit; clock, result and status line are
+   the Pit Stop ones (10d).
    ------------------------------------------------------------ */
-.lights-stage {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 340px;
-  padding: 24px 16px;
-  text-align: center;
-  background: #14110b;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-lg);
-  cursor: pointer;
-  user-select: none;
-  -webkit-user-select: none;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
+.lights-stage { cursor: pointer; }
+
+.lights-stage .lights-canvas {
+  height: min(60vh, 460px);
+  height: min(60vh, 460px, max(220px, 100svh - 180px - var(--nav-h) - env(safe-area-inset-bottom)));
 }
 
-.lights-gantry {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin-bottom: 22px;
+.lights-stage.is-go .pit-clock { color: #7fd08c; }
+.lights-stage.is-jump .pit-clock { color: #ff7a63; }
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .lights-stage .lights-canvas {
+    height: max(170px, 100vh - 80px - var(--nav-h));
+    height: max(170px, 100svh - 80px - var(--nav-h) - env(safe-area-inset-bottom));
+  }
 }
-
-.lights-col {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  padding: 8px 7px;
-  background: #201d16;
-  border: 1px solid #38342a;
-  border-radius: var(--radius-sm);
-}
-
-.lights-lamp {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: #2c2820;
-  box-shadow: inset 0 0 0 1px rgba(253, 252, 248, 0.07);
-}
-
-.lights-col.is-on .lights-lamp {
-  background: #e03a24;
-  box-shadow: 0 0 14px rgba(224, 58, 36, 0.55);
-}
-
-.lights-clock {
-  font-family: var(--font-display);
-  font-variant-numeric: lining-nums tabular-nums;
-  font-size: 2.6rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  color: #fdfcf8;
-}
-
-.lights-stage.is-go .lights-clock { color: #58b368; }
-
-.lights-msg {
-  min-height: 1.5em;
-  margin-top: 4px;
-  font-size: 0.92rem;
-  font-style: italic;
-  color: rgba(253, 252, 248, 0.72);
-}
-
-.lights-stage.is-jump .lights-msg { color: #e03a24; font-weight: 700; }
 
 .lights-best {
   margin-top: 14px;
@@ -1169,6 +1117,8 @@ details.past-fold:not([open]) { border-bottom: none; }
   font-size: 0.9rem;
   color: var(--muted);
 }
+
+.drive-help p + p { margin-top: 8px; }
 
 /* ------------------------------------------------------------
    10c. Mille Miglia game
@@ -1208,6 +1158,7 @@ details.past-fold:not([open]) { border-bottom: none; }
   text-align: center;
   background: rgba(20, 17, 11, 0.55);
   color: #fdfcf8;
+  text-shadow: 0 1px 5px rgba(20, 17, 11, 0.9);
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
@@ -1476,15 +1427,18 @@ details.past-fold:not([open]) { border-bottom: none; }
 
 /* ------------------------------------------------------------
    10d. Pit Stop game
-   Dark garage canvas; the wheel gun sits bottom-left like the
-   real thing, stopwatch pinned top-right.
+   The box from above, then the wheel view; under it one big
+   button, or the two guns. Stopwatch pinned top-right.
    ------------------------------------------------------------ */
 .pit-canvas {
   height: min(56vh, 440px);
-  cursor: grab;
+  /* on short phones the buttons and the difficulty still clear the bottom nav */
+  height: min(56vh, 440px, max(220px, 100svh - 242px - var(--nav-h) - env(safe-area-inset-bottom)));
+  cursor: pointer;
 }
 
-.pit-canvas:active { cursor: grabbing; }
+[data-view="wheel"] .pit-canvas { cursor: grab; }
+[data-view="wheel"] .pit-canvas:active { cursor: grabbing; }
 
 .pit-clock {
   position: absolute;
@@ -1504,16 +1458,18 @@ details.past-fold:not([open]) { border-bottom: none; }
 }
 
 .pit-cluster {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 14px;
-  margin-top: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 8px;
 }
+
+.pit-main { grid-column: 1 / -1; }
+.pit-gun[hidden] { display: none; }
 
 .pit-gun {
   min-height: 64px;
-  padding-inline: 22px;
+  padding-inline: 12px;
   font-family: var(--font-display);
   font-size: 1rem;
   font-weight: 800;
@@ -1524,7 +1480,8 @@ details.past-fold:not([open]) { border-bottom: none; }
 .pit-gun:disabled { opacity: 0.45; }
 
 .pit-status {
-  margin-left: auto;
+  margin-top: 10px;
+  text-align: center;
   font-family: var(--font-display);
   font-size: 0.85rem;
   font-weight: 700;
@@ -1534,6 +1491,38 @@ details.past-fold:not([open]) { border-bottom: none; }
 }
 
 .pit-mode { margin-top: 12px; }
+
+/* how the stop went: a plate at the bottom, clear of the front wheels */
+.pit-toast {
+  inset: auto 0 10px;
+  width: max-content;
+  max-width: calc(100% - 20px);
+  margin-inline: auto;
+  padding: 4px 14px 6px;
+  background: rgba(20, 17, 11, 0.82);
+  border-radius: var(--radius);
+  font-size: 1.2rem;
+  text-shadow: none;
+}
+
+.pit-toast small { font-size: 0.85rem; }
+
+/* phone on its side: the buttons move next to the picture */
+@media (orientation: landscape) and (max-height: 500px) {
+  .pit-box {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 150px;
+    gap: 6px 12px;
+  }
+  .pit-box .drive-stage { grid-area: 1 / 1 / 3 / 2; }
+  .pit-box .pit-status { margin-top: 0; min-height: 3.6em; }
+  .pit-box .pit-cluster { grid-template-columns: 1fr; margin-top: 0; }
+  .pit-toast { margin-inline: 10px auto; }     /* the car fills the middle */
+  .pit-canvas {
+    height: max(170px, 100vh - 80px - var(--nav-h));
+    height: max(170px, 100svh - 80px - var(--nav-h) - env(safe-area-inset-bottom));
+  }
+}
 
 /* ------------------------------------------------------------
    11. More page (menu)
@@ -1841,9 +1830,7 @@ html[data-theme="modern"] .bottom-nav__item {
 
 /* gold is transparent in modern — restyle the game accents */
 html[data-theme="modern"] .lights-best { color: var(--accent); }
-html[data-theme="modern"] .lights-stage,
 html[data-theme="modern"] .drive-stage { border: none; }
-html[data-theme="modern"] .lights-msg,
 html[data-theme="modern"] .drive-overlay__sub { font-style: normal; }
 html[data-theme="modern"] .drive-btn { border: 1px solid var(--border); }
 html[data-theme="modern"] .trivia-draw { border: 1px solid var(--border); }

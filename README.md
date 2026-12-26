@@ -141,6 +141,9 @@ scripts/data.js       data loading + all date/timezone logic (no DOM)
 scripts/ui.js         app shell (bottom nav, offline banner) + shared widgets
 scripts/page-*.js     one small controller per page
 scripts/millemiglia-*.js  the cars and the skyline of the Mille Miglia game
+scripts/paint.js      colours and brushes shared by the drawn games
+scripts/lightsout-scene.js  the starting grid of Lights Out
+scripts/pitstop-*.js  the box from above and the wheels from the side, in Pit Stop
 landmarks/*.svg       the towns' monuments in the Mille Miglia game
 sounds/engine.wav     its engine loop (credits below)
 style.css             design tokens at the top, one section per component

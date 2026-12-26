@@ -25,14 +25,19 @@
     <span class="page-head__title">Lights Out</span>
   </header>
 
-  <main class="wrap" style="padding-top:16px">
-    <div class="lights-stage" id="stage" role="button" tabindex="0"
+  <main class="wrap wrap--drive" style="padding-top:16px">
+    <div class="drive-stage lights-stage" id="stage" role="button" tabindex="0"
       aria-label="Reaction test. Tap or press space to start, then tap again the instant the lights go out.">
-      <div class="lights-gantry" id="gantry" aria-hidden="true"></div>
-      <div class="lights-clock" id="clock">0.000</div>
-      <div class="lights-msg" id="msg">Tap to start</div>
+      <canvas class="drive-canvas lights-canvas" id="grid"></canvas>
+      <div class="pit-clock" id="clock" aria-hidden="true">0.000</div>
+      <div class="drive-toast pit-toast" id="toast" aria-hidden="true"></div>
+      <div class="drive-overlay" id="overlay">
+        <div class="drive-overlay__title" id="overlay-title">Lights Out</div>
+        <div class="drive-overlay__sub" id="overlay-sub">Tap to start, then again when the lights go out</div>
+      </div>
     </div>
 
+    <div class="pit-status" id="status" aria-live="polite">On the grid</div>
     <p class="lights-best" id="best" hidden></p>
 
     <section class="lights-help">

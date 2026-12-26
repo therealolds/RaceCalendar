@@ -25,20 +25,23 @@
     <span class="page-head__title">Pit Stop</span>
   </header>
 
-  <main class="wrap" style="padding-top:16px">
-    <div class="drive-stage">
-      <canvas class="drive-canvas pit-canvas" id="pit"></canvas>
-      <div class="pit-clock" id="pit-clock" aria-hidden="true">0.00</div>
-      <div class="drive-overlay" id="overlay">
-        <div class="drive-overlay__title" id="overlay-title">Pit Stop</div>
-        <div class="drive-overlay__sub" id="overlay-sub">Tap to start the clock</div>
+  <main class="wrap wrap--drive" style="padding-top:16px">
+    <div class="pit-box">
+      <div class="drive-stage" id="stage" data-view="top">
+        <canvas class="drive-canvas pit-canvas" id="pit"></canvas>
+        <div class="pit-clock" id="pit-clock" aria-hidden="true">0.00</div>
+        <div class="drive-toast pit-toast" id="toast" role="status"></div>
+        <div class="drive-overlay" id="overlay">
+          <div class="drive-overlay__title" id="overlay-title">Pit Stop</div>
+          <div class="drive-overlay__sub" id="overlay-sub">Tap to bring the car in</div>
+        </div>
       </div>
-    </div>
-
-    <div class="pit-cluster">
-      <button class="drive-btn pit-gun" id="gun-unwind" type="button">↺ Unwind</button>
-      <button class="drive-btn pit-gun" id="gun-wind" type="button">↻ Wind</button>
-      <div class="pit-status" id="pit-status" aria-live="polite">Tyre 1/4</div>
+      <div class="pit-status" id="pit-status" aria-live="polite">Stop, change four wheels, go</div>
+      <div class="pit-cluster">
+        <button class="drive-btn pit-gun pit-main" id="pit-main" type="button">Start</button>
+        <button class="drive-btn pit-gun" id="gun-unwind" type="button" hidden>↺ Unwind</button>
+        <button class="drive-btn pit-gun" id="gun-wind" type="button" hidden>↻ Wind</button>
+      </div>
     </div>
 
     <div class="seg pit-mode" id="pit-mode" data-active="0" role="group" aria-label="Difficulty">
@@ -48,12 +51,19 @@
     </div>
 
     <section class="drive-help">
-      <p>Drag the alignment ring over the wheel (or nudge it with the arrow
-        keys), then hit the right gun — <em>unwind</em> (or Z) takes the old
-        wheel off, <em>wind</em> (or X) locks the fresh one on. Four tyres
-        against the stopwatch. Fire off-centre and you cross-thread the nut;
-        grab the wrong gun and the stop is ruined too. Pro crews get a third
-        of the amateur tolerance.</p>
+      <p><strong>Stop.</strong> Brake at the cones, so the nose ends up on the
+        yellow line. The closer you stop, the more margin you get on every
+        wheel.</p>
+      <p><strong>Change.</strong> Tap a wheel, drag the ring over it until the
+        gold hub sits inside the small circle, then hit the right gun:
+        <em>unwind</em> (or Z) takes the old wheel off, <em>wind</em> (or X)
+        locks the fresh one on. Fire off-centre or grab the wrong gun and the
+        stop is ruined.</p>
+      <p><strong>Go.</strong> With all four on, send the car away. The clock
+        runs from standstill to go. On a keyboard, space does the big button
+        and the arrows pick a wheel or nudge the ring.</p>
+      <p><strong>Pro</strong> is the same stop, but the wheels won't keep
+        still — and the worse you stopped, the more they sway.</p>
     </section>
 
     <footer class="page-footer">Box box box!</footer>
